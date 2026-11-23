@@ -1,6 +1,7 @@
 import { BODY_GROUPS } from "@auta/core";
 import { db, events, listingSnapshots, listings, sources } from "@auta/db";
 import { and, asc, desc, eq, gte, ilike, inArray, isNotNull, lte, or, sql } from "drizzle-orm";
+import { unstable_cache } from "next/cache";
 import { groupBySlug } from "@/lib/slug";
 import { KODY_ROKU } from "@/lib/vin";
 
@@ -2490,4 +2491,171 @@ export async function getRocznikiLiczniki() {
       and(eq(listings.offerKind, "fixed"), isNotNull(listings.priceGross), isNotNull(listings.year)),
     )
     .groupBy(listings.make, listings.model, listings.year);
+}
+
+/* ------------------------------------------------------------------------- *
+ * KALENDARZ AUKCJI (20.11.2026)
+ *
+ * Hub /poleasingowe/aukcje i strony platform aukcyjnych (/leasingodawca/[id])
+ * pokazuja licytacje wedlug terminu konca, z dwoma porownaniami, ktorych nie
+ * ma zadna platforma: za ile poszly podobne auta na aukcjach (ostatnia
+ * widoczna oferta zakonczonych licytacji) i ile kosztuja u dealerow ("kup
+ * teraz"). Kazda platforma widzi tylko swoje aukcje — my widzimy wszystkie.
+ *
+ * Search Console (28 dni do 14.11): "aukcje samochodow poleasingowych",
+ * "licytacje aut poleasingowych" na pozycjach 32-45.
+ * ------------------------------------------------------------------------- */
+
+/** Aktywne licytacje (calosc, jednej platformy albo jednej marki), od najblizszego terminu. */
+export async function getAukcjeKalendarz(sourceId?: string, make?: string) {
+  return db
+    .select({
+      id: listings.id,
+      sourceId: listings.sourceId,
+      sourceName: sources.name,
+      make: listings.make,
+      model: listings.model,
+      year: listings.year,
+      mileageKm: listings.mileageKm,
+      fuel: listings.fuel,
+      city: listings.city,
+      seller: listings.seller,
+      thumbnailUrl: listings.thumbnailUrl,
+      priceGross: listings.priceGross,
+      auctionEndsAt: listings.auctionEndsAt,
+    })
+    .from(listings)
+    .innerJoin(sources, eq(sources.id, listings.sourceId))
+    .where(
+      and(
+        eq(listings.status, "active"),
+        eq(listings.offerKind, "auction"),
+        sourceId ? eq(listings.sourceId, sourceId) : undefined,
+        make ? sql`lower(${listings.make}) = lower(${make})` : undefined,
+      ),
+    )
+    .orderBy(sql`${listings.auctionEndsAt} asc nulls last`, desc(listings.firstSeenAt));
+}
+
+export type AukcjaWiersz = Awaited<ReturnType<typeof getAukcjeKalendarz>>[number];
+
+/**
+ * Ceny odniesienia per (marka, model, rocznik), tylko dla modeli, ktore sa teraz
+ * na licytacji:
+ *  - `aukcja`: mediana OSTATNIEJ WIDOCZNEJ oferty zakonczonych licytacji z 120 dni
+ *    (cena koncowa mogla byc nieco wyzsza — strona mowi to wprost),
+ *  - `dealer`: mediana aktywnych ofert "kup teraz".
+ * Klucz po lower(), bo zrodla pisza "C-Hr" i "C-HR".
+ */
+async function getAukcjeCenyOdniesieniaSurowe() {
+  const rows = (await db.execute(sql`
+    with na_aukcji as (
+      select distinct lower(make) as mk, lower(model) as md
+      from listings where status = 'active' and offer_kind = 'auction'
+    )
+    select lower(l.make) as mk, lower(l.model) as md, l.year as rok,
+      count(*) filter (where l.offer_kind = 'auction' and l.status = 'gone'
+        and l.gone_at > now() - interval '120 days')::int as n_aukcja,
+      (percentile_cont(0.5) within group (order by l.price_gross) filter (
+        where l.offer_kind = 'auction' and l.status = 'gone'
+          and l.gone_at > now() - interval '120 days'))::int as aukcja,
+      count(*) filter (where l.offer_kind = 'fixed' and l.status = 'active')::int as n_dealer,
+      (percentile_cont(0.5) within group (order by l.price_gross) filter (
+        where l.offer_kind = 'fixed' and l.status = 'active'))::int as dealer
+    from listings l
+    join na_aukcji a on a.mk = lower(l.make) and a.md = lower(l.model)
+    where l.price_gross > 3000 and l.year is not null
+    group by 1, 2, 3
+  `)) as unknown as {
+    mk: string;
+    md: string;
+    rok: number;
+    n_aukcja: number;
+    aukcja: number | null;
+    n_dealer: number;
+    dealer: number | null;
+  }[];
+  return rows;
+}
+
+/*
+ * Cache na 6 h (21.11.2026). To agregat po calej tabeli ofert (1-2 s przy
+ * rownoleglym obciazeniu), wspolny dla wszystkich stron aukcji — hubu, platform,
+ * marek i modeli. Liczony przy kazdym renderze zawieszal strony: przy kilku
+ * zapytaniach naraz czesc z nich wisiala w nieskonczonosc (odtworzone w izolacji,
+ * bez Next.js). Wynik to zwykle liczby, wiec serializuje sie bez zmian.
+ */
+export const getAukcjeCenyOdniesienia = unstable_cache(
+  getAukcjeCenyOdniesieniaSurowe,
+  ["aukcje-ceny-odniesienia"],
+  { revalidate: 21_600 },
+);
+
+export type CenaOdniesienia = Awaited<ReturnType<typeof getAukcjeCenyOdniesieniaSurowe>>[number];
+
+/** Ostatnio zakonczone licytacje z ostatnia widoczna oferta. */
+export async function getAukcjeZakonczone(sourceId?: string, limit = 12) {
+  return db
+    .select({
+      id: listings.id,
+      sourceName: sources.name,
+      make: listings.make,
+      model: listings.model,
+      year: listings.year,
+      mileageKm: listings.mileageKm,
+      priceGross: listings.priceGross,
+      goneAt: listings.goneAt,
+    })
+    .from(listings)
+    .innerJoin(sources, eq(sources.id, listings.sourceId))
+    .where(
+      and(
+        eq(listings.status, "gone"),
+        eq(listings.offerKind, "auction"),
+        isNotNull(listings.priceGross),
+        sql`${listings.priceGross} > 3000`,
+        sql`${listings.goneAt} <= now()`,
+        sourceId ? eq(listings.sourceId, sourceId) : undefined,
+      ),
+    )
+    .orderBy(desc(listings.goneAt))
+    .limit(limit * 2);
+}
+
+/** Liczby zakonczonych licytacji z 30 dni — do naglowkow i FAQ. */
+export async function getAukcjeStat30(sourceId?: string) {
+  const [row] = await db
+    .select({
+      zakonczone: sql<number>`count(*)::int`,
+      mediana: sql<number | null>`(percentile_cont(0.5) within group (
+        order by ${listings.priceGross}
+      ) filter (where ${listings.priceGross} > 3000))::int`,
+    })
+    .from(listings)
+    .where(
+      and(
+        eq(listings.status, "gone"),
+        eq(listings.offerKind, "auction"),
+        sql`${listings.goneAt} > now() - interval '30 days'`,
+        sql`${listings.goneAt} <= now()`,
+        sourceId ? eq(listings.sourceId, sourceId) : undefined,
+      ),
+    );
+  return row;
+}
+
+/** Kto wystawia na platformach wielofirmowych (AutoPrzetarg, FAMAT, leasyGROUP). */
+export async function getAukcjeSprzedajacy(sourceId: string) {
+  return db
+    .select({ seller: listings.seller, total: sql<number>`count(*)::int` })
+    .from(listings)
+    .where(
+      and(
+        eq(listings.status, "active"),
+        eq(listings.sourceId, sourceId),
+        isNotNull(listings.seller),
+      ),
+    )
+    .groupBy(listings.seller)
+    .orderBy(desc(sql`count(*)`));
 }

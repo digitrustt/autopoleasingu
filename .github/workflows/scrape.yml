@@ -109,6 +109,17 @@ jobs:
           SITE_URL: https://autopoleasingu.pl
         run: pnpm alerts
 
+      # Jednorazowe przypomnienia o koncu licytacji (zapis na stronie aukcji).
+      # Okno 36 h — patrz apps/worker/src/przypomnienia.ts.
+      - name: Przypomnienia o aukcjach
+        if: '!cancelled()'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
+          SITE_URL: https://autopoleasingu.pl
+        run: pnpm --filter @auta/worker przypomnienia || echo "przypomnienia nie przeszly"
+
       # Bez tego cichy zgon adaptera przechodzi niezauwazony: przebieg konczy sie
       # sukcesem, tylko oferty przestaja dochodzic.
       # Cache stron trzyma sie dobe, ale liczonej od pierwszego wejscia, nie od

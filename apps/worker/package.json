@@ -12,7 +12,8 @@
     "revalue": "NODE_EXTRA_CA_CERTS=../../scripts/certs/certum-dv-tls-g2-r39.pem tsx --env-file-if-exists=../../.env src/revalue.ts",
     "summary": "NODE_EXTRA_CA_CERTS=../../scripts/certs/certum-dv-tls-g2-r39.pem tsx --env-file-if-exists=../../.env src/summary.ts",
     "alerts": "NODE_EXTRA_CA_CERTS=../../scripts/certs/certum-dv-tls-g2-r39.pem tsx --env-file-if-exists=../../.env src/alerts.ts",
-    "indexnow": "NODE_EXTRA_CA_CERTS=../../scripts/certs/certum-dv-tls-g2-r39.pem tsx --env-file-if-exists=../../.env src/indexnow.ts"
+    "indexnow": "NODE_EXTRA_CA_CERTS=../../scripts/certs/certum-dv-tls-g2-r39.pem tsx --env-file-if-exists=../../.env src/indexnow.ts",
+    "przypomnienia": "NODE_EXTRA_CA_CERTS=../../scripts/certs/certum-dv-tls-g2-r39.pem tsx --env-file-if-exists=../../.env src/przypomnienia.ts"
   },
   "dependencies": {
     "@auta/core": "workspace:*",

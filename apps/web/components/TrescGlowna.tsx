@@ -1,4 +1,8 @@
+import { CarImage } from "@/components/CarImage";
+import { CzasDoKonca } from "@/components/CzasDoKonca";
+import { aukcjeKonczaceSie } from "@/lib/aukcje-linki";
 import { GRUPY } from "@/lib/filtry";
+import { shortSource } from "@/lib/format";
 import { WOJEWODZTWA } from "@/lib/wojewodztwa";
 import { getMenuData } from "@/lib/menu";
 import { slugMiasta } from "@/lib/miasta";
@@ -38,7 +42,8 @@ export async function TrescGlowna({
   mediana: number;
   zrodel: number;
 }) {
-  const menu = await getMenuData();
+  // Wstawka aukcji z wlasnego bufora (godzina) — patrz lib/aukcje-linki.ts.
+  const [menu, konczaceSie] = await Promise.all([getMenuData(), aukcjeKonczaceSie()]);
   const marki = menu.marki.slice(0, 16);
   const miasta = menu.miasta.slice(0, 16);
 
@@ -139,6 +144,52 @@ export async function TrescGlowna({
           .
         </p>
       </div>
+
+      {/*
+        Licytacje konczace sie najblizej (20.11.2026) — link ze strony glownej do
+        kalendarza aukcji. Strona glowna rozdaje autorytet w dol, a kalendarz
+        ma byc odpowiedzia na "aukcje samochodow poleasingowych".
+      */}
+      {konczaceSie.length > 0 && (
+        <>
+          <h2 className="mt-8 text-xl font-semibold text-neutral-100">Kończą się wkrótce na aukcjach</h2>
+          <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {konczaceSie.map((a) => (
+              <li key={a.id}>
+                <Link
+                  href={`/oferta/${a.id}`}
+                  className="flex items-center gap-3 rounded-lg border border-[var(--color-line)] bg-[var(--color-panel)] p-2 transition-colors hover:border-neutral-600"
+                >
+                  <div className="h-[48px] w-[64px] shrink-0 overflow-hidden rounded-md bg-neutral-900">
+                    <CarImage src={a.thumbnailUrl} alt={`${a.make} ${a.model}`} className="h-full w-full object-cover" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-[13px] font-medium text-neutral-200">
+                      {a.make} {a.model}
+                      {a.year ? ` ${a.year}` : ""}
+                    </div>
+                    <div className="truncate text-[12px] text-neutral-500">
+                      {a.priceGross != null ? `${pln.format(a.priceGross)} · ` : ""}
+                      {shortSource(a.sourceName)}
+                    </div>
+                    {a.auctionEndsAt && (
+                      <div className="truncate text-[12px] tabular-nums text-neutral-500">
+                        <CzasDoKonca iso={a.auctionEndsAt} />
+                      </div>
+                    )}
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-[13px] text-neutral-500">
+            Kwota to bieżąca oferta w licytacji.{" "}
+            <Link href="/poleasingowe/aukcje" className="text-accent hover:underline">
+              Kalendarz wszystkich aukcji →
+            </Link>
+          </p>
+        </>
+      )}
 
       <h2 className="mt-8 text-xl font-semibold text-neutral-100">Samochody poleasingowe według województwa</h2>
       <ul className="mt-3 flex flex-wrap gap-2">

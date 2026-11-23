@@ -31,7 +31,8 @@ import { miejsceOk } from "@/lib/smiec";
 import { notFound } from "next/navigation";
 import { rozwiazModel as resolve } from "@/lib/model";
 import { rocznikHref, rocznikOk } from "@/lib/roczniki";
-import { oferty, zrodel } from "@/lib/format";
+import { odmien, oferty, zrodel } from "@/lib/format";
+import { aukcjeModelu, MIN_AUKCJI_MARKI } from "@/lib/aukcje-linki";
 
 /*
  * Odswiezanie RAZ NA DOBE, nie co godzine.
@@ -66,6 +67,14 @@ const pln = new Intl.NumberFormat("pl-PL", {
   style: "currency",
   currency: "PLN",
   maximumFractionDigits: 0,
+});
+/** Termin konca licytacji w linijce o aukcjach — czas polski, bezwzglednie. */
+const koniecAukcji = new Intl.DateTimeFormat("pl-PL", {
+  timeZone: "Europe/Warsaw",
+  day: "numeric",
+  month: "long",
+  hour: "2-digit",
+  minute: "2-digit",
 });
 const num = new Intl.NumberFormat("pl-PL");
 
@@ -154,7 +163,7 @@ export default async function ModelPage({
 
   const name = `${make} ${model}`;
 
-  const [stats, years, fuels, bodies, histogram, scatter, offers, liczniki, sprzedane] = await Promise.all([
+  const [stats, years, fuels, bodies, histogram, scatter, offers, liczniki, sprzedane, naAukcjach] = await Promise.all([
     getSegmentStats(make, aliasy),
     getYearBreakdown(make, aliasy),
     getFuelBreakdown(make, aliasy),
@@ -164,6 +173,8 @@ export default async function ModelPage({
     getListings({ make, model: aliasy, sort: "deal_desc" }, 1, 24),
     paryMarkaMiastoLiczniki(),
     getYearSold(make, aliasy),
+    // Jedna linijka o licytacjach tego modelu — patrz lib/aukcje-linki.ts.
+    aukcjeModelu(make, aliasy),
   ]);
 
   if (stats.total === 0) notFound();
@@ -588,6 +599,29 @@ export default async function ModelPage({
           ))}
         </div>
       </section>
+
+      {/*
+        Link do kalendarza aukcji (20.11.2026). Data bezwzgledna, bo strona siedzi
+        w cache dobe — "za 3 godziny" byloby po kilku godzinach nieprawda.
+      */}
+      {naAukcjach.n > 0 && (
+        <p className="-mt-4 mb-8 text-[13px] text-neutral-400">
+          Na aukcjach jest teraz {num.format(naAukcjach.n)}{" "}
+          {odmien(naAukcjach.n, "auto", "auta", "aut")} tego modelu
+          {naAukcjach.najblizsza
+            ? ` — najbliższa licytacja kończy się ${koniecAukcji.format(naAukcjach.najblizsza)}`
+            : ""}
+          .{" "}
+          <Link
+            href={
+              naAukcjach.marki >= MIN_AUKCJI_MARKI ? `/poleasingowe/aukcje/${slugify(make)}` : "/poleasingowe/aukcje"
+            }
+            className="text-accent hover:underline"
+          >
+            {naAukcjach.marki >= MIN_AUKCJI_MARKI ? `Kalendarz aukcji ${make}` : "Kalendarz aukcji"} →
+          </Link>
+        </p>
+      )}
 
       {/*
         Leasing (30.10.2026): 417 zapytan "<model> leasing" w Search Console trafialo

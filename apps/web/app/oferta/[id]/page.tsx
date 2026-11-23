@@ -8,6 +8,7 @@ import { PasekOferty } from "@/components/PasekOferty";
 import { PoradnikiVin } from "@/components/PoradnikiVin";
 import { HistoriaBlok } from "@/components/HistoriaBlok";
 import { UbezpieczenieBlok } from "@/components/UbezpieczenieBlok";
+import { PrzypomnienieAukcji } from "@/components/PrzypomnienieAukcji";
 import { ZapisForm } from "@/components/ZapisForm";
 import { ZapisPasek } from "@/components/ZapisPasek";
 import { DealBadge } from "@/components/DealBadge";
@@ -608,16 +609,35 @@ export default async function OfferPage({ params }: { params: Promise<{ id: stri
                 Sprzedawca wystawia to auto wyłącznie w leasingu albo najmie.
               </p>
             ) : isAuction ? (
-              <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[13px] text-violet-300">
-                <Gavel size={14} />
-                Aukcja — to bieżąca oferta w licytacji, nie cena zakupu.
-                {o.auctionEndsAt && (
-                  <span className="flex items-center gap-1 text-violet-200">
-                    <Timer size={13} />
-                    koniec {day.format(o.auctionEndsAt)}
-                  </span>
+              <>
+                <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[13px] text-violet-300">
+                  <Gavel size={14} />
+                  Aukcja — to bieżąca oferta w licytacji, nie cena zakupu.
+                  {o.auctionEndsAt && (
+                    <span className="flex items-center gap-1 text-violet-200">
+                      <Timer size={13} />
+                      koniec {day.format(o.auctionEndsAt)}
+                    </span>
+                  )}
+                </p>
+                {/*
+                  Link do kalendarza (20.11.2026): strona licytacji prowadzi do
+                  kalendarza swojej platformy i do zbiorczego. Bez nowych zapytan —
+                  strona oferty siedzi w cache dobe.
+                */}
+                <p className="mt-2 text-[12px] text-neutral-500">
+                  <Link href={`/leasingodawca/${o.sourceId}`} className="text-accent hover:underline">
+                    Kalendarz licytacji {shortSource(o.sourceName)}
+                  </Link>
+                  {" · "}
+                  <Link href="/poleasingowe/aukcje" className="text-accent hover:underline">
+                    wszystkie aukcje
+                  </Link>
+                </p>
+                {!gone && o.auctionEndsAt && (
+                  <PrzypomnienieAukcji id={o.id} koniecIso={o.auctionEndsAt.toISOString()} />
                 )}
-              </p>
+              </>
             ) : (
               <>
                 {o.priceNet != null && (

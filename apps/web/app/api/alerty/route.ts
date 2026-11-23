@@ -1,5 +1,5 @@
-import { welcomeSubscription } from "@auta/core";
-import { db, subscriptions } from "@auta/db";
+import { welcomeReminder, welcomeSubscription } from "@auta/core";
+import { db, listings, sources, subscriptions } from "@auta/db";
 import { and, eq, gte, isNull, sql } from "drizzle-orm";
 import { randomBytes } from "node:crypto";
 import { resolve4, resolveMx } from "node:dns/promises";
@@ -103,6 +103,56 @@ export async function POST(req: NextRequest) {
   const labelRaw = typeof body.label === "string" ? body.label.trim().slice(0, 80) || null : null;
 
   const raw = (body.filters ?? {}) as Record<string, unknown>;
+
+  /*
+   * PRZYPOMNIENIE O KONCU LICYTACJI (20.11.2026) — ta sama tabela, ten sam
+   * token i wypisanie co alerty, tylko z filtrem `{ przypomnienie: "<id>" }`.
+   * Worker apps/worker/src/przypomnienia.ts wysyla JEDEN mail w ostatniej
+   * dobie przed terminem i wylacza zapis; apps/worker/src/alerts.ts takie
+   * zapisy pomija (inaczej dostalyby codzienny przeglad okazji).
+   *
+   * Etykiete ustawia serwer, nie formularz, a licytacja musi istniec i trwac.
+   */
+  const przypomnienieId = Number(raw.przypomnienie);
+  if (raw.przypomnienie != null) {
+    if (!Number.isInteger(przypomnienieId) || przypomnienieId <= 0) {
+      return NextResponse.json({ error: "Nieprawidłowe żądanie" }, { status: 400 });
+    }
+    const [aukcja] = await db
+      .select({
+        id: listings.id,
+        make: listings.make,
+        model: listings.model,
+        year: listings.year,
+        mileageKm: listings.mileageKm,
+        priceGross: listings.priceGross,
+        endsAt: listings.auctionEndsAt,
+        sourceName: sources.name,
+        url: listings.url,
+        thumbnailUrl: listings.thumbnailUrl,
+      })
+      .from(listings)
+      .innerJoin(sources, eq(sources.id, listings.sourceId))
+      .where(
+        and(
+          eq(listings.id, przypomnienieId),
+          eq(listings.status, "active"),
+          eq(listings.offerKind, "auction"),
+          gte(listings.auctionEndsAt, sql`now() + interval '1 hour'`),
+        ),
+      )
+      .limit(1);
+    if (!aukcja?.endsAt) {
+      return NextResponse.json(
+        { error: "Ta licytacja już się kończy albo zakończyła — przypomnienie nie zdąży" },
+        { status: 400 },
+      );
+    }
+    return zapisz(email, `Przypomnienie: ${aukcja.make} ${aukcja.model}`.slice(0, 80), {
+      przypomnienie: String(aukcja.id),
+    }, { ...aukcja, endsAt: aukcja.endsAt });
+  }
+
   const filters: Record<string, string> = {};
   for (const k of ALLOWED) {
     const v = raw[k];
@@ -120,6 +170,25 @@ export async function POST(req: NextRequest) {
   const label =
     labelRaw ?? (Object.keys(filters).length === 0 ? "Najlepsze nowe okazje" : null);
 
+  return zapisz(email, label, filters, null);
+}
+
+/** Aukcja przekazywana do maila powitalnego przypomnienia. */
+type AukcjaZapisu = Parameters<typeof welcomeReminder>[2];
+
+/** Wspolna czesc zapisu: limity, duplikaty, wstawienie i mail powitalny. */
+async function zapisz(
+  email: string,
+  label: string | null,
+  filters: Record<string, string>,
+  aukcja: AukcjaZapisu | null,
+) {
+  /*
+   * Przypomnienia licza sie osobno (limit 10) — ktos obserwujacy kilka
+   * licytacji naraz nie powinien tracic przez to zwyklych powiadomien.
+   */
+  const czyPrzypomnienie = sql`${subscriptions.filters} ->> 'przypomnienie' is not null`;
+
   /*
    * Prosty limit: pieciu zapisow na adres. Bez tego jeden formularz pozwala
    * zalozyc dowolnie duzo subskrypcji i zamienic wysylke w narzedzie do
@@ -128,10 +197,21 @@ export async function POST(req: NextRequest) {
   const [{ n }] = await db
     .select({ n: sql<number>`count(*)::int` })
     .from(subscriptions)
-    .where(and(eq(subscriptions.email, email), isNull(subscriptions.unsubscribedAt)));
-  if (n >= 5) {
+    .where(
+      and(
+        eq(subscriptions.email, email),
+        isNull(subscriptions.unsubscribedAt),
+        aukcja ? czyPrzypomnienie : sql`not (${czyPrzypomnienie})`,
+      ),
+    );
+  const limit = aukcja ? 10 : 5;
+  if (n >= limit) {
     return NextResponse.json(
-      { error: "Ten adres ma już maksymalną liczbę powiadomień (5)" },
+      {
+        error: aukcja
+          ? "Ten adres ma już maksymalną liczbę przypomnień o licytacjach (10)"
+          : "Ten adres ma już maksymalną liczbę powiadomień (5)",
+      },
       { status: 429 },
     );
   }
@@ -192,7 +272,9 @@ export async function POST(req: NextRequest) {
    * i jutrzejsza wysylka pojdzie normalnie — odmowa w tym miejscu kazalaby
    * czlowiekowi zapisywac sie drugi raz na cos, co juz dziala.
    */
-  const res = await welcomeSubscription(email, token, label);
+  const res = aukcja
+    ? await welcomeReminder(email, token, aukcja)
+    : await welcomeSubscription(email, token, label);
   if (!res.ok && !res.skipped) {
     console.error("mail powitalny nie wyszedl:", res.error);
   }

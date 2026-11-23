@@ -1,14 +1,28 @@
+import { AukcjeKalendarz, mapaOdniesien } from "@/components/AukcjeKalendarz";
+import { AukcjeZakonczone } from "@/components/AukcjeZakonczone";
 import { Crumbs } from "@/components/Crumbs";
-import { OfferCard } from "@/components/OfferCard";
+import { StatStrip } from "@/components/StatStrip";
 import { ZapisPasek } from "@/components/ZapisPasek";
-import { getAukcjaDealer, getAukcjePlatformy, getListings } from "@/lib/queries";
-import { Gavel } from "lucide-react";
+import {
+  getAukcjaDealer,
+  getAukcjeCenyOdniesienia,
+  getAukcjeKalendarz,
+  getAukcjePlatformy,
+  getAukcjeStat30,
+  getAukcjeZakonczone,
+} from "@/lib/queries";
+import { CalendarClock, Gavel, History } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { connection } from "next/server";
 
-/* Raz na dobe i dopiero na zadanie — patrz komentarz w analizy/utrata-wartosci. */
-export const revalidate = 86_400;
+/*
+ * Co 6 godzin, nie raz na dobe (20.11.2026): to kalendarz, a licytacje koncza
+ * sie w ciagu dnia. Jedna strona, cztery rendery na dobe — CPU bez znaczenia.
+ * Rzeczy zalezne od "teraz" (czas do konca, "dzis") licza sie w przegladarce,
+ * patrz components/CzasDoKonca.tsx. Naglowek CDN: next.config.ts.
+ */
+export const revalidate = 21_600;
 
 const pln = new Intl.NumberFormat("pl-PL", {
   style: "currency",
@@ -17,19 +31,31 @@ const pln = new Intl.NumberFormat("pl-PL", {
 });
 const num = new Intl.NumberFormat("pl-PL");
 
-export const metadata: Metadata = {
-  title: "Aukcje samochodów poleasingowych — wszystkie licytacje w jednym miejscu",
-  description:
-    "Auta z aukcji leasingowych EFL, PKO Leasing, AutoPrzetarg, CarArena i innych w jednej " +
-    "liście. Jak licytować, co z ceną netto i prowizją, i o ile drożej te same auta wracają " +
-    "później u dealerów.",
-  alternates: { canonical: "/poleasingowe/aukcje" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const platformy = await getAukcjePlatformy();
+  const razem = platformy.reduce((s, p) => s + p.total, 0);
+  const title = "Aukcje samochodów poleasingowych — kalendarz licytacji i ceny";
+  const description =
+    `${num.format(razem)} aut na licytacji z ${platformy.length} platform (EFL, PKO Leasing, ` +
+    "CarArena, AutoPrzetarg i inne) w jednym kalendarzu. Przy każdym aucie: kiedy kończy się " +
+    "licytacja, za ile poszły podobne i ile kosztują u dealerów.";
+  return {
+    title,
+    description,
+    alternates: { canonical: "/poleasingowe/aukcje" },
+    openGraph: { title, description, type: "website" },
+  };
+}
 
 /** Platformy, dla ktorych mamy poradnik z zasadami z regulaminu. */
 const PORADNIKI: Record<string, string> = {
   poleasingowe: "/poradnik/aukcje-efl-poleasingowe",
   pkoaukcje: "/poradnik/aukcje-pko-leasing",
+  cararena: "/poradnik/aukcje-cararena",
+  autoprzetarg: "/poradnik/aukcje-autoprzetarg",
+  dawro: "/poradnik/aukcje-dawro",
+  famataukcje: "/poradnik/aukcje-famat",
+  leasygroup: "/poradnik/aukcje-vb-leasing",
 };
 
 /*
@@ -87,17 +113,58 @@ const FAQ: { q: string; a: string }[] = [
 export default async function Aukcje() {
   await connection();
 
-  const [platformy, dealer, oferty] = await Promise.all([
+  /*
+   * Dwie tury po 3 zapytania, nie szesc naraz (21.11.2026). Pula ma 5 polaczen
+   * (packages/db), a generateMetadata odpala swoje zapytanie rownolegle ze
+   * strona — przy wiekszej liczbie postgres-js kolejkuje zapytania i czesc
+   * z nich wisi w nieskonczonosc (odtworzone w izolacji, bez Next.js).
+   */
+  const [platformy, kalendarz, odniesieniaRows] = await Promise.all([
     getAukcjePlatformy(),
+    getAukcjeKalendarz(),
+    getAukcjeCenyOdniesienia(),
+  ]);
+  const [dealer, zakonczone, stat30] = await Promise.all([
     getAukcjaDealer(),
-    getListings({ kind: "auction", sort: "new" }, 1, 12),
+    getAukcjeZakonczone(undefined, 15),
+    getAukcjeStat30(),
   ]);
   const razem = platformy.reduce((s, p) => s + p.total, 0);
+  const odniesienia = mapaOdniesien(odniesieniaRows);
+  const zTerminem = kalendarz.filter((w) => w.auctionEndsAt != null).length;
+
+  /*
+   * Pytanie z liczbami na poczatku FAQ — odpowiada na to, o co ludzie pytaja
+   * Google ("za ile ida auta na aukcjach"), i zmienia sie z danymi.
+   */
+  const faq = [
+    ...(stat30.zakonczone >= 20 && stat30.mediana != null
+      ? [
+          {
+            q: "Za ile sprzedają się auta na aukcjach poleasingowych?",
+            a:
+              `Licytacje zakończone w ostatnich 30 dniach na platformach, które śledzimy: ` +
+              `${num.format(stat30.zakonczone)}. Mediana ostatniej widocznej oferty to ${pln.format(stat30.mediana)} brutto — ` +
+              "cena końcowa mogła być nieco wyższa. Przy każdym aucie w kalendarzu pokazujemy, " +
+              "za ile poszły podobne egzemplarze tego samego modelu i rocznika.",
+          },
+        ]
+      : []),
+    {
+      q: "Jak nie przegapić końca licytacji?",
+      a:
+        "Każda platforma ma własny termin i godzinę zakończenia. W kalendarzu powyżej aukcje są " +
+        "ułożone według dnia końca, z godziną i czasem, który został. Część platform " +
+        "(AutoPrzetarg, FAMAT, leasyGROUP, Dawro) nie podaje terminu na liście — wtedy trzeba " +
+        "sprawdzić go w serwisie organizatora.",
+    },
+    ...FAQ,
+  ];
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: FAQ.map((f) => ({
+    mainEntity: faq.map((f) => ({
       "@type": "Question",
       name: f.q,
       acceptedAnswer: { "@type": "Answer", text: f.a },
@@ -119,10 +186,56 @@ export default async function Aukcje() {
       </h1>
       <p className="mb-6 mt-1 max-w-[70ch] text-sm leading-relaxed text-neutral-400">
         Leasingodawcy sprzedają część aut na własnych aukcjach internetowych, każdy w innym
-        serwisie. Zbieramy je w jednym miejscu: teraz {num.format(razem)} aut na licytacji
-        z {platformy.length} platform. Ceny pokazujemy brutto, żeby dało się je porównać
-        z ofertami „kup teraz”.
+        serwisie. Zbieramy je w jednym kalendarzu: teraz {num.format(razem)} aut na licytacji
+        z {platformy.length} platform. Przy każdym aucie widać, kiedy kończy się licytacja, za ile
+        poszły podobne egzemplarze i ile kosztują u dealerów. Ceny pokazujemy brutto.
       </p>
+
+      <StatStrip
+        items={[
+          { label: "Na licytacji", value: num.format(razem), hint: `${platformy.length} platform` },
+          { label: "Z terminem końca", value: num.format(zTerminem) },
+          { label: "Zakończone w 30 dni", value: num.format(stat30.zakonczone) },
+          {
+            label: "Mediana ostatniej oferty",
+            value: stat30.mediana != null ? pln.format(stat30.mediana) : "—",
+            hint: "zakończone, 30 dni",
+          },
+        ]}
+      />
+
+      <section className="mb-10">
+        <h2 className="mb-1 flex items-center gap-2 text-lg font-semibold text-neutral-100">
+          <CalendarClock size={18} className="text-amber-300" />
+          Kalendarz licytacji
+        </h2>
+        <p className="mb-4 max-w-[75ch] text-[13px] leading-relaxed text-neutral-500">
+          Aukcje ze wszystkich platform ułożone według dnia zakończenia (czas polski). „Podobne na
+          aukcjach” to mediana ostatniej widocznej oferty w zakończonych licytacjach tego samego
+          modelu i rocznika z ostatnich 4 miesięcy, „u dealerów” — mediana ofert „kup teraz”.
+          Pokazujemy je tylko przy co najmniej 3 autach w porównaniu.
+        </p>
+        <AukcjeKalendarz
+          wiersze={kalendarz}
+          odniesienia={odniesienia}
+          naDzien={8}
+          dni={7}
+          wiecejHref="/?kind=auction"
+        />
+      </section>
+
+      {zakonczone.length > 0 && (
+        <section className="mb-10">
+          <h2 className="mb-1 flex items-center gap-2 text-lg font-semibold text-neutral-100">
+            <History size={18} className="text-neutral-500" />
+            Ostatnio zakończone licytacje
+          </h2>
+          <p className="mb-3 max-w-[75ch] text-[13px] leading-relaxed text-neutral-500">
+            Ostatnia kwota, jaką widzieliśmy przed końcem licytacji — końcowa mogła być nieco wyższa.
+          </p>
+          <AukcjeZakonczone wiersze={zakonczone} limit={15} />
+        </section>
+      )}
 
       <section className="mb-8 max-w-[80ch]">
         <h2 className="mb-3 text-lg font-semibold text-neutral-100">Platformy aukcyjne</h2>
@@ -203,25 +316,6 @@ export default async function Aukcje() {
         </section>
       )}
 
-      {oferty.length > 0 && (
-        <section className="mb-8">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-semibold text-neutral-100">Najnowsze licytacje</h2>
-            <Link
-              href="/?kind=auction"
-              className="rounded-lg border border-[var(--color-line)] px-3 py-1.5 text-[13px] text-neutral-400 transition-colors hover:border-accent/70 hover:text-accent"
-            >
-              Wszystkie {num.format(razem)} z filtrami
-            </Link>
-          </div>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-4">
-            {oferty.map((o, i) => (
-              <OfferCard key={o.id} o={o} index={i} />
-            ))}
-          </div>
-        </section>
-      )}
-
       <section className="mb-8 max-w-[80ch]">
         <h2 className="mb-3 text-lg font-semibold text-neutral-100">
           Jak kupić auto na aukcji poleasingowej
@@ -234,7 +328,11 @@ export default async function Aukcje() {
           <li>
             <strong className="font-medium text-neutral-300">Policz koszt całkowity:</strong>{" "}
             kwota licytacji, VAT (jeśli cena jest netto, a kupujesz prywatnie) i prowizja
-            organizatora. Ustal sobie limit, zanim zaczniesz licytować.
+            organizatora. Ustal sobie limit, zanim zaczniesz licytować —{" "}
+            <Link href="/kalkulator-auta-z-aukcji" className="text-accent hover:underline">
+              kalkulator kosztu auta z aukcji
+            </Link>
+            .
           </li>
           <li>
             <strong className="font-medium text-neutral-300">Sprawdź auto:</strong> opis stanu,
@@ -255,7 +353,7 @@ export default async function Aukcje() {
       <section className="mb-8 max-w-[80ch]">
         <h2 className="mb-3 text-lg font-semibold text-neutral-100">Najczęstsze pytania</h2>
         <dl className="space-y-4 text-[14px] leading-relaxed">
-          {FAQ.map((f) => (
+          {faq.map((f) => (
             <div key={f.q}>
               <dt className="font-medium text-neutral-200">{f.q}</dt>
               <dd className="mt-1 text-neutral-400">{f.a}</dd>

@@ -25,6 +25,8 @@ export function ZapisForm({
   onSubmitStart,
   przycisk = "Powiadom mnie",
   autoFocus = false,
+  gotowe = "Zapisane. Mail przyjdzie, gdy pojawi się pasująca oferta.",
+  dopisek = "Bez potwierdzania — działa od razu. Wypisanie jednym kliknięciem w każdym mailu, adresu nie przekazujemy nikomu.",
 }: {
   filters?: Record<string, string>;
   label?: string | null;
@@ -41,6 +43,10 @@ export function ZapisForm({
   /** Napis na przycisku — nakladka przed wyjsciem mowi, ze przeniesie dalej. */
   przycisk?: string;
   autoFocus?: boolean;
+  /** Komunikat po zapisie — przypomnienie o licytacji obiecuje co innego niz alert. */
+  gotowe?: string;
+  /** Drobny tekst pod polem. */
+  dopisek?: string;
 }) {
   const [email, setEmail] = useState("");
   /* Pulapka na boty — patrz api/alerty. Czlowiek tego pola nie widzi. */
@@ -75,7 +81,7 @@ export function ZapisForm({
     return (
       <p className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/5 px-4 py-3 text-[13px] text-neutral-200">
         <CircleCheck size={16} className="shrink-0 text-emerald-400" />
-        Zapisane. Mail przyjdzie, gdy pojawi się pasująca oferta.
+        {gotowe}
       </p>
     );
   }
@@ -126,10 +132,7 @@ export function ZapisForm({
       {error ? (
         <p className="mt-2 text-[11px] text-rose-400">{error}</p>
       ) : (
-        <p className="mt-2 text-[11px] leading-relaxed text-neutral-600">
-          Bez potwierdzania — działa od razu. Wypisanie jednym kliknięciem w każdym mailu,
-          adresu nie przekazujemy nikomu.
-        </p>
+        <p className="mt-2 text-[11px] leading-relaxed text-neutral-600">{dopisek}</p>
       )}
     </form>
   );

@@ -23,6 +23,7 @@ const LINKS = [
   { href: "/poleasingowe/aukcje", label: "Aukcje" },
   { href: "/vin", label: "Sprawdź VIN" },
   { href: "/kalkulator-pcc-samochodu", label: "Kalkulator PCC" },
+  { href: "/kalkulator-auta-z-aukcji", label: "Koszt auta z aukcji" },
   { href: "/wycena-samochodu", label: "Wycena auta" },
   { href: "/dane", label: "Dane rynkowe" },
   { href: "/poradnik", label: "Poradniki" },

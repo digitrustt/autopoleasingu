@@ -52,6 +52,12 @@ const config: NextConfig = {
         value: "s-maxage=86400, stale-while-revalidate=604800",
       },
     ];
+    const cdnAukcje = [
+      {
+        key: "Vercel-CDN-Cache-Control",
+        value: "s-maxage=21600, stale-while-revalidate=86400",
+      },
+    ];
     const cdnDlugi = [
       {
         key: "Vercel-CDN-Cache-Control",
@@ -90,6 +96,14 @@ const config: NextConfig = {
        */
       { source: "/oferta/:id+", headers: cdnDlugi },
       { source: "/vin/:vin+", headers: cdnDlugi },
+      /*
+       * Kalendarz aukcji (20.11.2026): 6 h zamiast doby — licytacje koncza sie
+       * w ciagu dnia. Kilkadziesiat adresow, wiec koszt zaden. Regula stoi PO
+       * ogolnej, bo przy tym samym kluczu naglowka wygrywa ostatnia.
+       */
+      // :path* lapie tez sam hub — oraz strony marek i modeli z aukcji.
+      { source: "/poleasingowe/aukcje/:path*", headers: cdnAukcje },
+      { source: "/leasingodawca/:id", headers: cdnAukcje },
     ];
   },
 

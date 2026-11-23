@@ -266,3 +266,131 @@ export function renderNewOffers(token: string, label: string | null, offers: Ale
     ),
   };
 }
+
+/* ------------------------------------------------- przypomnienia o aukcjach */
+
+/**
+ * Licytacja, o ktorej przypominamy (20.11.2026).
+ *
+ * Przypomnienie to subskrypcja z filtrem `{ przypomnienie: "<id oferty>" }` —
+ * ta sama tabela, ten sam token i to samo wypisanie jednym kliknieciem co
+ * alerty, bez zmiany schematu. Jest JEDNORAZOWE: po wysylce worker ustawia
+ * `unsubscribedAt`, wiec drugi mail w tej sprawie nie wyjdzie.
+ */
+export interface ReminderAuction {
+  id: number;
+  make: string;
+  model: string;
+  year: number | null;
+  mileageKm: number | null;
+  priceGross: number | null;
+  /** Termin konca licytacji. */
+  endsAt: Date;
+  sourceName: string;
+  /** Strona licytacji u organizatora. */
+  url: string;
+  thumbnailUrl: string | null;
+}
+
+const terminPl = new Intl.DateTimeFormat("pl-PL", {
+  timeZone: "Europe/Warsaw",
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+/** "CarArena (aukcje)" -> "CarArena" — jak shortSource w aplikacji web. */
+function krotkaNazwa(name: string): string {
+  return name
+    .replace(/\s*\(.*\)$/, "")
+    .split(/\s+[—–-]\s+/)[0]
+    .trim();
+}
+
+/** Mail od razu po zapisie: co, kiedy i jak to wylaczyc. */
+export function welcomeReminder(email: string, token: string, a: ReminderAuction) {
+  const wypisz = `${SITE}/alerty/wypisz?token=${encodeURIComponent(token)}`;
+  const nazwa = `${a.make} ${a.model}`;
+  return send(
+    email,
+    `Przypomnimy o licytacji: ${nazwa}`,
+    layout(
+      "Przypomnienie ustawione",
+      `<p>Przypomnimy o licytacji <strong style="color:#e7ecf3">${esc(nazwa)}${a.year ? ` ${a.year}` : ""}</strong>
+         na ${esc(krotkaNazwa(a.sourceName))}, która kończy się <strong style="color:#e7ecf3">${esc(terminPl.format(a.endsAt))}</strong>.</p>
+       <p>Wyślemy jednego maila w ostatniej dobie przed końcem, z aktualną kwotą i linkiem do licytacji. Potem nic więcej w tej sprawie.</p>
+       <p style="font-size:13px;color:#6b7280;padding-top:10px">
+         Nie zapisywałeś się? <a href="${esc(wypisz)}" style="color:#b6bec9">Anuluj przypomnienie</a> — jedno kliknięcie, bez logowania.
+       </p>`,
+      wypisz,
+    ),
+  );
+}
+
+/**
+ * Wlasciwe przypomnienie. `podobne` = mediana ostatniej widocznej oferty
+ * zakonczonych licytacji tego samego modelu i rocznika (gdy jest z czego liczyc).
+ */
+export function renderAuctionReminder(
+  token: string,
+  a: ReminderAuction,
+  podobne: { mediana: number; n: number } | null,
+) {
+  const wypisz = `${SITE}/alerty/wypisz?token=${encodeURIComponent(token)}`;
+  const nazwa = `${a.make} ${a.model}`;
+  const termin = terminPl.format(a.endsAt);
+  const nasza = `${SITE}/oferta/${a.id}?utm_source=przypomnienie&utm_medium=email`;
+  const spec = [a.year, a.mileageKm != null ? `${num.format(a.mileageKm)} km` : null]
+    .filter(Boolean)
+    .join(" · ");
+  const foto = a.thumbnailUrl
+    ? `<img src="${esc(a.thumbnailUrl)}" width="140" height="94" alt="${esc(nazwa)}"
+         style="display:block;width:140px;height:94px;object-fit:cover;border-radius:8px;border:0;background:#14181d;color:#6b7280;font-size:11px;text-decoration:none">`
+    : "";
+  return {
+    subject: `Licytacja ${nazwa} kończy się ${termin}`,
+    html: layout(
+      `Licytacja kończy się ${termin}`,
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+         ${foto ? `<td width="140" valign="top" style="width:140px;padding-right:14px"><a href="${esc(nasza)}" style="text-decoration:none">${foto}</a></td>` : ""}
+         <td valign="top">
+           <a href="${esc(nasza)}" style="color:#e7ecf3;text-decoration:none;font-weight:700;font-size:16px">${esc(nazwa)}</a>
+           ${spec ? `<div style="font-size:13px;color:#8b95a1;padding-top:5px">${esc(spec)}</div>` : ""}
+           <div style="padding-top:7px;font-size:18px;font-weight:700;color:#e7ecf3">
+             ${a.priceGross != null ? `${esc(pln.format(a.priceGross))} <span style="font-size:12px;font-weight:400;color:#6b7280">aktualna oferta, brutto</span>` : "kwota u organizatora"}
+           </div>
+           <div style="font-size:12px;color:#6b7280;padding-top:6px">${esc(krotkaNazwa(a.sourceName))}</div>
+         </td>
+       </tr></table>
+       ${
+         podobne
+           ? `<p style="padding-top:14px;margin:0">Podobne auta (ten sam model i rocznik) szły ostatnio na aukcjach za około
+                <strong style="color:#e7ecf3">${esc(pln.format(podobne.mediana))}</strong> — mediana ostatniej widocznej oferty z ${num.format(podobne.n)} zakończonych licytacji.</p>`
+           : ""
+       }
+       <p style="padding:16px 0 4px">
+         <a href="${esc(a.url)}" style="background:#f2f5f9;color:#0b0d10;text-decoration:none;padding:11px 20px;border-radius:8px;font-weight:600;display:inline-block">Licytuj na ${esc(krotkaNazwa(a.sourceName))}</a>
+       </p>
+       <p style="font-size:13px;color:#6b7280;margin:8px 0 0">
+         <a href="${esc(nasza)}" style="color:#8b95a1">Historia ceny i porównanie z rynkiem</a> ·
+         <a href="${SITE}/poleasingowe/aukcje?utm_source=przypomnienie&utm_medium=email" style="color:#8b95a1">kalendarz wszystkich aukcji</a>
+       </p>
+       <p style="font-size:12px;color:#6b7280;padding-top:12px;margin:0">
+         To jednorazowe przypomnienie — więcej maili w tej sprawie nie wyślemy.
+       </p>`,
+      wypisz,
+    ),
+  };
+}
+
+export function auctionReminder(
+  email: string,
+  token: string,
+  a: ReminderAuction,
+  podobne: { mediana: number; n: number } | null,
+) {
+  const { subject, html } = renderAuctionReminder(token, a, podobne);
+  return send(email, subject, html);
+}

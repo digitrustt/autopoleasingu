@@ -1,3 +1,5 @@
+import { getAukcjeMarki } from "@/lib/aukcje-marki";
+import { getAukcjeModele } from "@/lib/aukcje-modele";
 import { KATEGORIE } from "@/lib/filtry";
 import { markaOk, miejsceOk, modelOk } from "@/lib/smiec";
 import { makaMiastoHref, zgrupujParyMarkaMiasto } from "@/lib/marka-miasto";
@@ -13,6 +15,17 @@ import type { MetadataRoute } from "next";
 import { slugMiasta } from "@/lib/miasta";
 
 const BASE = "https://autopoleasingu.pl";
+
+/** Zrodla sprzedajace na licytacjach — ich strony maja kalendarz aukcji. */
+const PLATFORMY_AUKCYJNE = new Set([
+  "cararena",
+  "poleasingowe",
+  "pkoaukcje",
+  "autoprzetarg",
+  "famataukcje",
+  "leasygroup",
+  "dawro",
+]);
 
 /*
  * Mapa liczy sie raz na dobe. Zaciag chodzi o 3:00, wiec czesciej nie ma
@@ -63,12 +76,20 @@ function when(v: string | Date | null): Date {
  * autorytetu kazdy zgloszony smiec zabiera wizyte robota dobrej stronie.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [surowe, makaMiastoPary, staty, roczniki] = await Promise.all([
+  const [surowe, makaMiastoPary, staty, roczniki, aukcjeMarki, aukcjeModele] = await Promise.all([
     getSitemapEntries(),
     getMakeCityPairs(),
     wmiStaty(),
     getRocznikiZeStrona(),
+    getAukcjeMarki(),
+    getAukcjeModele(),
   ]);
+  /*
+   * Kalendarz aukcji (20.11.2026) zmienia sie kilka razy dziennie — data
+   * ostatniej zmiany = dzis, zeby robot wracal czesciej. Dotyczy huba, stron
+   * marek na aukcjach i stron platform aukcyjnych (/leasingodawca/[id]).
+   */
+  const dzis = new Date();
   const { vins, srcs } = surowe;
   const makes = surowe.makes.filter((m) => markaOk(m.make));
   const models = surowe.models.filter((m) => markaOk(m.make) && modelOk(m.model));
@@ -101,7 +122,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     { url: `${BASE}/poleasingowe/na-raty`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${BASE}/poleasingowe/w-leasingu`, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${BASE}/poleasingowe/aukcje`, changeFrequency: "daily", priority: 0.8 },
+    { url: `${BASE}/poleasingowe/aukcje`, lastModified: dzis, changeFrequency: "daily", priority: 0.8 },
+    // Aukcje jednej marki — tylko powyzej progu z lib/aukcje-marki.ts (ten sam co na stronie).
+    ...aukcjeMarki.map((m) => ({
+      url: `${BASE}/poleasingowe/aukcje/${m.slug}`,
+      lastModified: dzis,
+      changeFrequency: "daily" as const,
+      priority: 0.7,
+    })),
+    // Modele z aukcji — prog z historii zakonczonych licytacji (lib/aukcje-modele.ts).
+    ...aukcjeModele.map((m) => ({
+      url: `${BASE}/poleasingowe/aukcje/${m.markaSlug}/${m.modelSlug}`,
+      lastModified: dzis,
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
+    })),
+    { url: `${BASE}/kalkulator-auta-z-aukcji`, changeFrequency: "monthly", priority: 0.7 },
+    ...["cararena", "autoprzetarg", "dawro", "famat", "vb-leasing"].map((x) => ({
+      url: `${BASE}/poradnik/aukcje-${x}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
     { url: `${BASE}/vin`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${BASE}/kalkulator-pcc-samochodu`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${BASE}/wycena-samochodu`, changeFrequency: "weekly", priority: 0.8 },
@@ -245,7 +286,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
      */
     ...srcs.map((s) => ({
       url: `${BASE}/leasingodawca/${s.id}`,
-      lastModified: when(s.updated),
+      lastModified: PLATFORMY_AUKCYJNE.has(s.id) ? dzis : when(s.updated),
       changeFrequency: "daily" as const,
       priority: 0.9,
     })),

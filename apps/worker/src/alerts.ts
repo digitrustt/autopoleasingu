@@ -102,7 +102,18 @@ async function main() {
   const subs = await db
     .select()
     .from(subscriptions)
-    .where(and(isNotNull(subscriptions.confirmedAt), isNull(subscriptions.unsubscribedAt)));
+    .where(
+      and(
+        isNotNull(subscriptions.confirmedAt),
+        isNull(subscriptions.unsubscribedAt),
+        /*
+         * Przypomnienia o koncu licytacji (filtr `przypomnienie`) obsluguje
+         * przypomnienia.ts. Tu, bez rozpoznanego filtra, wygladalyby jak zapis
+         * bez filtrow i dostawalyby codzienny przeglad okazji.
+         */
+        sql`${subscriptions.filters} ->> 'przypomnienie' is null`,
+      ),
+    );
 
   if (subs.length === 0) {
     console.log("✓ alerty: brak aktywnych subskrypcji");
