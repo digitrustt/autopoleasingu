@@ -374,7 +374,6 @@ export function BugattiReel({ audio, endCard }: BugattiReelProps) {
       {endCard && <End f={f} />}
       {audio && (
         <>
-          <Audio src={staticFile("bugatti/bed.mp3")} volume={(fr) => interpolate(fr, [0, 15, totalFrames(endCard) - 20, totalFrames(endCard)], [0, 0.16, 0.16, 0], clamp)} />
           {SCENES.map((s, i) => (
             <Sequence key={s.id} from={START[i] + 4} name={`vo-${s.id}`}>
               <Audio src={staticFile(`bugatti/vo-${s.id}.mp3`)} />

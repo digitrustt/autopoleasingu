@@ -76,7 +76,8 @@ if (!args.only || args.only === "sfx") {
   }
 }
 
-if (!args.only || args.only === "music") {
+// bez podkladu domyslnie (uzytkownik nie chce muzyki; generator muzyki jest platny) - tylko --only music
+if (args.only === "music") {
   await post(
     "/v1/music",
     {
