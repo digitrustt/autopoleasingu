@@ -15,7 +15,7 @@ export const SCENES: SceneDef[] = [
   { id: "hook", frames: 48, vo: "Ile pensji kosztuje porsche?" },
   { id: "car", frames: 58, vo: "Nowa dziewięćset jedenastka Carrera." },
   { id: "price", frames: 110, vo: "Sześćset osiemdziesiąt osiem koła. I to w podstawie." },
-  { id: "salary", frames: 99, vo: "Średnia pensja na rękę? Sześć siedemset czterdzieści." },
+  { id: "salary", frames: 96, vo: "Średnia pensja na rękę? Sześć siedemset czterdzieści." },
   { id: "counter", frames: 72, vo: "" },
   { id: "result", frames: 104, vo: "Sto dwie średnie pensje. Sto dwa miesiące bez jedzenia." },
   { id: "flyover", frames: 72, vo: "Albo wchodzisz na autopoleasingu kropka pe el..." },
@@ -34,9 +34,9 @@ export interface Sfx {
 
 const counter = SCENES.find((s) => s.id === "counter")!;
 const COINS = ["coin.mp3", "coin2.mp3", "coin3.mp3"];
-/** Kazda moneta, ktora laduje na stosie w liczniku (spawn co 3 klatki od -12, lot 18 klatek). */
+/** Kazda moneta, ktora laduje na stosie w liczniku (spawn co 3 klatki od -18, lot 18 klatek). */
 const clinks: Sfx[] = [];
-for (let born = -12, i = 0; born + 18 < counter.frames; born += 3, i++) {
+for (let born = -18, i = 0; born + 18 < counter.frames; born += 3, i++) {
   clinks.push({ at: at("counter", born + 18), file: COINS[i % 3], volume: 0.35 + 0.15 * ((i * 7) % 3) / 2 });
 }
 

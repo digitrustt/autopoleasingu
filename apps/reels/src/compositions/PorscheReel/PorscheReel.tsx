@@ -249,7 +249,7 @@ function S5({ dur }: { dur: number }) {
   const pulse = 1 + 0.04 * Math.max(0, Math.cos(f * 1.2));
   return (
     <>
-      <CoinScene count={3 + Math.floor((n / 102) * 21)} spawnEvery={3} startAt={-12} />
+      <CoinScene count={3 + Math.floor((n / 102) * 21)} spawnEvery={3} startAt={-18} />
       <AbsoluteFill style={{ zIndex: 100 }}><Col top={300} gap={20}>
         <Plain size={54} weight={400}>średnich pensji netto</Plain>
         <div style={{ transform: `scale(${pulse})` }}>
