@@ -1,4 +1,5 @@
 import { loadFont } from "@remotion/fonts";
+import { staticFile } from "remotion";
 import latin400 from "@fontsource/inter/files/inter-latin-400-normal.woff2";
 import latinExt400 from "@fontsource/inter/files/inter-latin-ext-400-normal.woff2";
 import latin600 from "@fontsource/inter/files/inter-latin-600-normal.woff2";
@@ -34,3 +35,11 @@ const files: [string, string, string][] = [
 for (const [url, weight, unicodeRange] of files) {
   loadFont({ family: FONT, url, weight, unicodeRange, format: "woff2" });
 }
+
+/*
+ * Geist (Vercel) — krój rolek "brand + wow". Wariant zmienny, wiec jeden plik
+ * daje wszystkie wagi 100-900. Plik z pakietu `geist` (SIL OFL) lezy w public/fonts —
+ * pakiet blokuje import sciezki, a @fontsource/geist-sans nie ma latin-ext.
+ */
+export const GEIST = "Geist";
+loadFont({ family: GEIST, url: staticFile("fonts/Geist-Variable.woff2"), weight: "100 900", format: "woff2" });

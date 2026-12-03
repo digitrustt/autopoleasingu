@@ -36,3 +36,17 @@ Aktywna, "kup teraz" (licytacje odpadaja — ich cena jeszcze urosnie), z wycena
 Domyslnie rolka jest BEZ zdjecia. Strona i maile hot-linkuja zdjecia zrodel
 i celowo ich nie kopiuja; wideo w social mediach to juz kopia. `--with-photo`
 wlacza zdjecie, gdy wiadomo, ze wolno.
+
+## BrandReel ("brand + wow", 22-25 s)
+
+Ciemny INK + zielen okazji, szklane obiekty 3D (sam CSS, bez WebGL), Geist z gradientem,
+tekst jako element sceny: litery wjezdzaja i uciekaja radialnie, kamera wjezdza w kadr,
+nastepna scena odslania sie kolem z tego samego punktu. Scenariusz i czasy: `src/compositions/BrandReel/script.ts`.
+
+```bash
+pnpm --filter @auta/reels voiceover            # lektor ElevenLabs -> public/vo/*.mp3 (klucz z ELEVENLABS_API_KEY)
+cd apps/reels && npx remotion render src/index.ts BrandReel out/brand-reel.mp4 --props='{"voice":true}'
+```
+
+Bez `voice` gra tylko zastepczy podklad (`public/bed.mp3`, syntetyczny). Liczby w scenie 3 to `SAMPLE_DEAL`
+(opisane na ekranie jako "przyklad"). Geist: plik z pakietu `geist` (SIL OFL) w `public/fonts`.

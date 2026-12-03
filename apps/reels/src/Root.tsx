@@ -5,6 +5,7 @@ import {
   DEAL_FPS,
   DealOfTheDay,
 } from "./compositions/DealOfTheDay/DealOfTheDay";
+import { BRAND_DURATION, BRAND_FPS, BrandReel } from "./compositions/BrandReel/BrandReel";
 import { SAMPLE_DEAL } from "./data/deal";
 
 /*
@@ -13,6 +14,16 @@ import { SAMPLE_DEAL } from "./data/deal";
  */
 export function Root() {
   return (
+    <>
+    <Composition
+      id="BrandReel"
+      component={BrandReel}
+      width={1080}
+      height={1920}
+      fps={BRAND_FPS}
+      durationInFrames={BRAND_DURATION}
+      defaultProps={{ voice: false }}
+    />
     <Composition
       id="DealOfTheDay"
       component={DealOfTheDay}
@@ -22,5 +33,6 @@ export function Root() {
       durationInFrames={DEAL_DURATION}
       defaultProps={SAMPLE_DEAL}
     />
+    </>
   );
 }
