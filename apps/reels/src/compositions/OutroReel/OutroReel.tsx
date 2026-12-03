@@ -264,7 +264,7 @@ function Screen({ f }: { f: number }) {
 
 /* ---------- caption + calosc ---------- */
 
-export function OutroReel({ f: fixed, audio = false }: { f?: number; audio?: boolean }) {
+export function OutroReel({ f: fixed, audio = false, ghost: showGhost = true }: { f?: number; audio?: boolean; ghost?: boolean }) {
   const cf = useCurrentFrame();
   const f = fixed ?? cf;
   // wejscie telefonu: spod dolu, z rozmyciem
@@ -276,7 +276,7 @@ export function OutroReel({ f: fixed, audio = false }: { f?: number; audio?: boo
   };
   // slad poprzedniej sceny ("radę?") wychodzi w gore, jak w BugattiReel
   const left = interpolate(f, [0, 10], [0, 1], clamp);
-  const ghost = 1 - left;
+  const ghost = showGhost ? 1 - left : 0;
   const c = (d: number, from = 40): CSSProperties => {
     const t = f - CAPTION_AT - d;
     const s = sp(t);

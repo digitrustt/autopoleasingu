@@ -17,7 +17,9 @@ import {
   soft,
   white,
 } from "../BugattiStills/BugattiStills";
-import { BODY, END_FRAMES, FPS, SCENES, SFX, START, at } from "./script";
+import { OutroReel } from "../OutroReel/OutroReel";
+import { LOAD_START, TOTAL as OUTRO_FRAMES } from "../OutroReel/script";
+import { BODY, FPS, SCENES, SFX, START, at } from "./script";
 
 /*
  * Rolka C "bugatti chiron: 9 minut do pustego baku". Jedna ciagla os czasu (bez <Sequence> na
@@ -26,7 +28,7 @@ import { BODY, END_FRAMES, FPS, SCENES, SFX, START, at } from "./script";
  */
 
 export { FPS };
-export const totalFrames = (endCard: boolean) => BODY + (endCard ? END_FRAMES : 0);
+export const totalFrames = (endCard: boolean) => BODY + (endCard ? OUTRO_FRAMES : 0);
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const easeOut = Easing.bezier(0.16, 1, 0.3, 1);
@@ -371,7 +373,11 @@ export function BugattiReel({ audio, endCard }: BugattiReelProps) {
       <Tyres f={f} />
       <Service f={f} />
       <Question f={f} endCard={endCard} />
-      {endCard && <End f={f} />}
+      {endCard && (
+        <Sequence from={BODY} name="outro">
+          <OutroReel audio={audio} ghost={false} />
+        </Sequence>
+      )}
       {audio && (
         <>
           {SCENES.map((s, i) => (
@@ -379,6 +385,11 @@ export function BugattiReel({ audio, endCard }: BugattiReelProps) {
               <Audio src={staticFile(`bugatti/vo-${s.id}.mp3`)} />
             </Sequence>
           ))}
+          {endCard && (
+            <Sequence from={BODY + LOAD_START + 6} name="vo-outro">
+              <Audio src={staticFile("bugatti/vo-outro.mp3")} />
+            </Sequence>
+          )}
           {SFX.map((x, i) => (
             <Sequence key={i} from={Math.max(0, x.at)} name={x.file}>
               <Audio src={staticFile(`bugatti/${x.file}`)} volume={x.volume} />

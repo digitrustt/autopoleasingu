@@ -14,7 +14,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { FPS, SCENES, SFX_FILES } from "../src/compositions/BugattiReel/script";
+import { FPS, OUTRO_VO, SCENES, SFX_FILES } from "../src/compositions/BugattiReel/script";
 
 const { values: args } = parseArgs({
   options: {
@@ -51,7 +51,7 @@ await mkdir(out, { recursive: true });
 
 if (!args.only || args.only === "vo") {
   if (!args.voice) throw new Error("--voice <id> (lista: --list-voices)");
-  for (const s of SCENES) {
+  for (const s of [...SCENES, { id: "outro", frames: 9999, vo: OUTRO_VO }]) {
     await post(
       `/v1/text-to-speech/${args.voice}?output_format=mp3_44100_128`,
       {

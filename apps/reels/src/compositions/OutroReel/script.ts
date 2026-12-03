@@ -32,12 +32,7 @@ for (let i = 0; i < URL_TEXT.length; i++) {
   keys.push({ at: Math.floor(KEY_AT + i * KEY_EVERY), file: "key.mp3", volume: 0.5 + 0.12 * Math.sin(i * 2.3), len: 0.3, rate: 0.94 + 0.12 * ((i * 7) % 5) / 4 });
 }
 export const SFX: Sfx[] = [
-  { at: 0, file: "whoosh.mp3", volume: 0.5, len: 0.7 },
   { at: KB_UP, file: "ui-tick.mp3", volume: 0.3, len: 0.5 },
   ...keys,
   { at: GO, file: "enter.mp3", volume: 0.7, len: 0.4, rate: 0.9 },
-  { at: LOAD_START + 4, file: "whoosh.mp3", volume: 0.3, len: 0.7 },
-  { at: LOAD_START + 18, file: "chime.mp3", volume: 0.3, len: 1.2 },
-  { at: SCROLL_START, file: "scroll.mp3", volume: 0.5, len: 2.6 },
-  { at: SCROLL_END - 4, file: "impact.mp3", volume: 0.55, len: 1.6 },
 ];

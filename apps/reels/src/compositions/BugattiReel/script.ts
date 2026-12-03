@@ -13,13 +13,15 @@ export interface SceneDef {
 }
 
 export const SCENES: SceneDef[] = [
-  { id: "tank", frames: 112, vo: "Bugatti Chiron ma bak na sto litrów." },
-  { id: "drain", frames: 120, vo: "Przy pełnej prędkości opróżnia go w około dziewięć minut." },
-  { id: "speed", frames: 126, vo: "Chiron Sport przekroczył czterysta trzynaście kilometrów na godzinę." },
-  { id: "tyres", frames: 146, vo: "Komplet opon, od kilkudziesięciu do ponad stu tysięcy złotych." },
-  { id: "service", frames: 166, vo: "W wersji pur sport producent kazał wymieniać opony po niecałych trzech tysiącach dwustu kilometrów." },
-  { id: "question", frames: 85, vo: "Dałbyś radę utrzymać takie auto?" },
+  { id: "tank", frames: 100, vo: "Ej, Bugatti Chiron ma bak na sto litrów." },
+  { id: "drain", frames: 165, vo: "I wiesz co? Na full gazie wypija go w jakieś dziewięć minut. Dziewięć!" },
+  { id: "speed", frames: 178, vo: "Chiron Sport dobił do czterystu trzynastu kilometrów na godzinę. Czterysta trzynaście, serio." },
+  { id: "tyres", frames: 146, vo: "A same opony? Od kilkudziesięciu do ponad stu tysięcy złotych." },
+  { id: "service", frames: 203, vo: "W wersji pur sport producent kazał je zmieniać po niecałych trzech tysiącach dwustu kilometrów. Normalnie szok." },
+  { id: "question", frames: 88, vo: "No to jak, dałbyś radę utrzymać takie auto?" },
 ];
+/** Lektor outro (OutroReel), wchodzi gdy strona sie laduje. */
+export const OUTRO_VO = "Sprawdź Bugatti na autopoleasingu.";
 /** Opcjonalna klatka koncowa (props.endCard). Bez lektora. */
 export const END_FRAMES = 66;
 
