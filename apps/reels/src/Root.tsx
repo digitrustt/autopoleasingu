@@ -51,7 +51,7 @@ export function Root() {
       defaultProps={{ audio: false, endCard: false }}
       calculateMetadata={({ props }) => ({ durationInFrames: bugattiFrames(props.endCard) })}
     />
-    <Composition id="OutroReel" component={OutroReel} width={1080} height={1920} fps={OFPS} durationInFrames={OTOTAL} defaultProps={{}} />
+    <Composition id="OutroReel" component={OutroReel} width={1080} height={1920} fps={OFPS} durationInFrames={OTOTAL} defaultProps={{ audio: false }} />
     </>
   );
 }

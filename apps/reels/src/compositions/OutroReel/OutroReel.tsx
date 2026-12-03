@@ -1,8 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
-import { AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, Easing, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame } from "remotion";
 import { GEIST } from "../../brand/fonts";
 import { INK, SOFT, WHITE, base, shine, soft, white } from "../BugattiStills/BugattiStills";
-import { CAPTION_AT, FPS, GO, KEY_AT, KEY_EVERY, KB_DOWN, KB_UP, LOAD_END, LOAD_START, SCROLL_END, SCROLL_START, TOTAL, URL_TEXT } from "./script";
+import { CAPTION_AT, SFX, FPS, GO, KEY_AT, KEY_EVERY, KB_DOWN, KB_UP, LOAD_END, LOAD_START, SCROLL_END, SCROLL_START, TOTAL, URL_TEXT } from "./script";
 
 /*
  * OUTRO rolek: iPhone (dark mode) -> Safari -> wpisanie "autopoleasingu.pl" -> strona -> przewijanie.
@@ -264,7 +264,7 @@ function Screen({ f }: { f: number }) {
 
 /* ---------- caption + calosc ---------- */
 
-export function OutroReel({ f: fixed }: { f?: number }) {
+export function OutroReel({ f: fixed, audio = false }: { f?: number; audio?: boolean }) {
   const cf = useCurrentFrame();
   const f = fixed ?? cf;
   // wejscie telefonu: spod dolu, z rozmyciem
@@ -294,6 +294,12 @@ export function OutroReel({ f: fixed }: { f?: number }) {
         <div style={{ ...white(66, 600, { letterSpacing: -2 }), ...c(5) }}>na rynku poleasingowym</div>
         <div style={{ ...soft(44, { color: "#c3ccd6" }), ...c(10, 24) }}>autopoleasingu.pl</div>
       </div>
+      {audio &&
+        SFX.map((x, i) => (
+          <Sequence key={i} from={Math.max(0, x.at)} durationInFrames={Math.round(x.len * FPS)} name={x.file}>
+            <Audio src={staticFile(`outro/${x.file}`)} volume={x.volume} playbackRate={x.rate ?? 1} />
+          </Sequence>
+        ))}
       <div style={phoneStyle}>
         <Phone>
           <Screen f={f} />
