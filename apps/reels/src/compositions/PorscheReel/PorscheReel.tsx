@@ -95,7 +95,7 @@ function SceneShell({ dur, children }: { dur: number; children: ReactNode }) {
     <AbsoluteFill
       style={{
         opacity: 1 - out,
-        transform: `scale(${1.06 - 0.06 * inn + 0.05 * out})`,
+        transform: `scale(${(1.06 - 0.06 * inn + 0.05 * out) * (1 + (0.035 * f) / dur)})`,
         filter: `blur(${(1 - inn) * 10 + out * 12}px)`,
       }}
     >
@@ -197,7 +197,7 @@ function CoinScene({ count, spawnEvery, startAt }: { count: number; spawnEvery: 
         d={150}
         tilt={0.3 + 0.5 * Math.abs(Math.sin(age * 0.5 + seed))}
         rot={(seed - 50) * 0.6 + age * 4}
-        style={{ left: 540 - 75 + (seed - 50) * 3, top: y, zIndex: 50 }}
+        style={{ left: 540 - 75 + (seed - 50) * 3, top: y }}
       />,
     );
   }
@@ -419,7 +419,11 @@ export function PorscheReel({ audio }: { audio: boolean }) {
       {audio
         ? SFX.map((x, i) => (
             <Sequence key={i} from={x.at}>
-              <Audio src={staticFile(`porsche/${x.file}`)} volume={x.volume} />
+              <Audio
+                src={staticFile(`porsche/${x.file}`)}
+                loop={x.file === "bed.mp3"}
+                volume={(f) => (x.file === "bed.mp3" ? x.volume * interpolate(f, [0, 10, TOTAL - 30, TOTAL], [0, 1, 1, 0], clamp) : x.volume)}
+              />
             </Sequence>
           ))
         : null}

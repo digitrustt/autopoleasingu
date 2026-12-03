@@ -13,13 +13,13 @@ export interface SceneDef {
 
 export const SCENES: SceneDef[] = [
   { id: "hook", frames: 54, vo: "Ile pensji kosztuje porsche?" },
-  { id: "car", frames: 54, vo: "Nowa dziewięćset jedenastka Carrera." },
-  { id: "price", frames: 66, vo: "Sześćset osiemdziesiąt osiem koła. I to w podstawie." },
-  { id: "salary", frames: 66, vo: "Średnia pensja na rękę? Sześć siedemset czterdzieści." },
+  { id: "car", frames: 63, vo: "Nowa dziewięćset jedenastka Carrera." },
+  { id: "price", frames: 108, vo: "Sześćset osiemdziesiąt osiem koła. I to w podstawie." },
+  { id: "salary", frames: 104, vo: "Średnia pensja na rękę? Sześć siedemset czterdzieści." },
   { id: "counter", frames: 96, vo: "No to liczymy..." },
-  { id: "result", frames: 84, vo: "Sto dwie pensje. Osiem i pół roku, bez jedzenia." },
-  { id: "flyover", frames: 66, vo: "Albo wchodzisz na autopoleasingu kropka pe el..." },
-  { id: "end", frames: 114, vo: "i bierzesz takie porsche po leasingu. Za ułamek ceny." },
+  { id: "result", frames: 104, vo: "Sto dwie pensje. Osiem i pół roku, bez jedzenia." },
+  { id: "flyover", frames: 76, vo: "Albo wchodzisz na autopoleasingu kropka pe el..." },
+  { id: "end", frames: 120, vo: "i bierzesz takie porsche po leasingu. Za ułamek ceny." },
 ];
 
 export const START = SCENES.map((_, i) => SCENES.slice(0, i).reduce((a, s) => a + s.frames, 0));
