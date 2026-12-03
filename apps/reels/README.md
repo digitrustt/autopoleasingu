@@ -73,4 +73,6 @@ npx tsx scripts/bugatti-audio.ts --voice <id>           # lektor + efekty + podk
 npx remotion render src/index.ts BugattiReel out/bugatti.mp4 --props='{"audio":true,"endCard":false}'
 ```
 
+W srodowisku z proxy dodaj `NODE_USE_ENV_PROXY=1` (Node fetch inaczej nie przechodzi przez proxy i dostaje 401). Plan darmowy: tylko glosy `premade` (glosy z biblioteki, w tym polskie, dostaja 402), format mp3_44100_128. Po renderze polecany mastering: `ffmpeg -i in.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11 -c:a aac -b:a 192k out.mp4`.
+
 `endCard: true` dokleja opcjonalna klatke koncowa z autopoleasingu.pl (+2,2 s). Zdjecie auta: patrz wyzej (`public/stills/bugatti.png`).

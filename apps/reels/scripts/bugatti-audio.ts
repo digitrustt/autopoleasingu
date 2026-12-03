@@ -53,7 +53,7 @@ if (!args.only || args.only === "vo") {
   if (!args.voice) throw new Error("--voice <id> (lista: --list-voices)");
   for (const s of SCENES) {
     await post(
-      `/v1/text-to-speech/${args.voice}?output_format=mp3_44100_192`,
+      `/v1/text-to-speech/${args.voice}?output_format=mp3_44100_128`,
       {
         text: s.vo,
         model_id: args.model,

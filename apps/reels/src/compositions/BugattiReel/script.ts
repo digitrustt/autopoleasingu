@@ -13,12 +13,12 @@ export interface SceneDef {
 }
 
 export const SCENES: SceneDef[] = [
-  { id: "tank", frames: 96, vo: "[confident] Bugatti Chiron ma bak na sto litrów." },
-  { id: "drain", frames: 174, vo: "Przy pełnej prędkości... opróżnia go w około dziewięć minut." },
-  { id: "speed", frames: 168, vo: "[impressed] Chiron Sport przekroczył dwieście pięćdziesiąt siedem mil na godzinę. Czyli około czterysta trzynaście kilometrów na godzinę." },
-  { id: "tyres", frames: 174, vo: "Komplet opon? Od kilkunastu... do kilkudziesięciu tysięcy dolarów." },
-  { id: "service", frames: 156, vo: "A w wersji Pur Sport producent kazał wymieniać opony po niecałych dwóch tysiącach mil." },
-  { id: "question", frames: 96, vo: "[playfully] Dałbyś radę?" },
+  { id: "tank", frames: 88, vo: "[confident] Bugatti Chiron ma bak na sto litrów." },
+  { id: "drain", frames: 118, vo: "Przy pełnej prędkości... opróżnia go w około dziewięć minut." },
+  { id: "speed", frames: 229, vo: "[impressed] Chiron Sport przekroczył dwieście pięćdziesiąt siedem mil na godzinę. Czyli około czterysta trzynaście kilometrów na godzinę." },
+  { id: "tyres", frames: 159, vo: "Komplet opon? Od kilkunastu... do kilkudziesięciu tysięcy dolarów." },
+  { id: "service", frames: 176, vo: "W wersji pur sport producent kazał wymieniać opony po niecałych dwóch tysiącach mil." },
+  { id: "question", frames: 75, vo: "[playfully] Dałbyś radę?" },
 ];
 /** Opcjonalna klatka koncowa (props.endCard). Bez lektora. */
 export const END_FRAMES = 66;
@@ -37,7 +37,7 @@ export interface Sfx {
 export const SFX_FILES: Record<string, [string, number]> = {
   "nozzle.mp3": ["fuel pump nozzle clicking into a car fuel filler, then fuel starting to flow, realistic close-up foley, no music", 1.6],
   "pour.mp3": ["fuel pouring into a car tank, gurgling liquid, realistic close-up foley, no music", 2.2],
-  "ui-tick.mp3": ["very soft precise digital UI tick, apple style, single click, clean, no reverb", 0.3],
+  "ui-tick.mp3": ["very soft precise digital UI tick, apple style, single click, clean, no reverb", 0.5],
   "start.mp3": ["hypercar W16 quad-turbo engine start up and deep idle growl, realistic recording, no music", 2.6],
   "rev.mp3": ["hypercar accelerating at full throttle through gears, quad turbo whistle and roar, realistic onboard recording, no music", 5.0],
   "flyby.mp3": ["hypercar passing by at over 400 km/h, intense doppler whoosh and roar, realistic, no music", 2.2],
@@ -61,7 +61,7 @@ export const SFX: Sfx[] = [
   { at: at("tank", 66), file: "chime.mp3", volume: 0.35 },
   { at: at("drain", 2), file: "start.mp3", volume: 0.75 },
   { at: at("drain", 60), file: "rev.mp3", volume: 0.55 },
-  { at: at("drain", 150), file: "warn.mp3", volume: 0.55 },
+  { at: at("drain", 100), file: "warn.mp3", volume: 0.55 },
   { at: at("speed", -6), file: "whoosh.mp3", volume: 0.5 },
   { at: at("speed", 0), file: "rev.mp3", volume: 0.85 },
   { at: at("speed", 84), file: "flyby.mp3", volume: 0.9 },
@@ -71,6 +71,7 @@ export const SFX: Sfx[] = [
   { at: at("tyres", 24), file: "tyre.mp3", volume: 0.5 },
   { at: at("tyres", 32), file: "tyre.mp3", volume: 0.55 },
   { at: at("tyres", 40), file: "tyre.mp3", volume: 0.5 },
+  { at: at("tyres", 76), file: "whoosh.mp3", volume: 0.3 },
   { at: at("tyres", 110), file: "chime.mp3", volume: 0.45 },
   { at: at("tyres", 128), file: "ui-tick.mp3", volume: 0.4 },
   { at: at("service", -6), file: "whoosh.mp3", volume: 0.45 },
