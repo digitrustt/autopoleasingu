@@ -7,18 +7,13 @@ import { GEIST } from "../../brand/fonts";
  * Jedna klatka na scene (props.scene 1-8), bez animacji. Jedno, stale tlo.
  */
 
-const SHINE = "linear-gradient(180deg, #ffffff 0%, #d5dce6 50%, #8e99a8 100%)";
+const SHINE = "linear-gradient(180deg, #ffffff 0%, #dfe6ee 45%, #8e99a8 100%)";
 const SOFT = "#8b95a1";
 
+/** Jednolite tlo strony: --color-ink z apps/web/app/globals.css. */
+export const INK = "#0b0d10";
 export function Background() {
-  return (
-    <AbsoluteFill
-      style={{
-        background:
-          "radial-gradient(90% 55% at 50% 0%, #1d2a3d 0%, rgba(29,42,61,0) 70%), radial-gradient(80% 50% at 50% 105%, #14282a 0%, rgba(20,40,42,0) 70%), linear-gradient(180deg, #0a0d12 0%, #080a0e 100%)",
-      }}
-    />
-  );
+  return <AbsoluteFill style={{ background: INK }} />;
 }
 
 const shine = (size: number, weight = 600, extra: CSSProperties = {}): CSSProperties => ({
@@ -35,11 +30,21 @@ const shine = (size: number, weight = 600, extra: CSSProperties = {}): CSSProper
   ...extra,
 });
 
+const white = (size: number, weight = 600, extra: CSSProperties = {}): CSSProperties => ({
+  fontFamily: GEIST,
+  fontSize: size,
+  fontWeight: weight,
+  letterSpacing: -size * 0.03,
+  lineHeight: 1.05,
+  color: "#f2f5f9",
+  ...extra,
+});
+
 const small = (size = 40, extra: CSSProperties = {}): CSSProperties => ({
   fontFamily: GEIST,
   fontSize: size,
   fontWeight: 400,
-  color: SOFT,
+  color: "#f2f5f9",
   letterSpacing: -0.5,
   ...extra,
 });
@@ -151,8 +156,8 @@ function FallingNotes() {
 function S1() {
   return (
     <Center>
-      <div style={shine(150, 600)}>ile pensji</div>
-      <div style={shine(150, 600)}>kosztuje</div>
+      <div style={white(150, 600)}>ile pensji</div>
+      <div style={white(150, 600)}>kosztuje</div>
       <div style={shine(190, 700)}>porsche?</div>
     </Center>
   );
@@ -167,7 +172,7 @@ function S2() {
         </div>
         <div style={{ ...small(34, { color: "#5b6572" }), marginTop: -10 }}>kierunek jazdy →</div>
       </Center>
-      <div style={{ position: "absolute", bottom: 380, width: "100%", textAlign: "center", ...shine(84, 600) }}>911 carrera</div>
+      <div style={{ position: "absolute", bottom: 380, width: "100%", textAlign: "center", ...white(84, 600) }}>911 carrera</div>
       <Tag>zdjęcie: porsche 911 (992), materiał prasowy porsche</Tag>
     </>
   );
@@ -185,21 +190,71 @@ function S3() {
   );
 }
 
+/* Groszowki: metaliczne monety (CSS), stos widziany lekko z gory. */
+function Coin({ d = 200, tilt = 0.32, rot = 0, style }: { d?: number; tilt?: number; rot?: number; style?: CSSProperties }) {
+  return (
+    <div style={{ position: "absolute", width: d, height: d * tilt + 18, transform: `rotate(${rot}deg)`, ...style }}>
+      <div style={{ position: "absolute", left: 0, top: 18, width: d, height: d * tilt, borderRadius: "50%", background: "linear-gradient(90deg, #6b4a22 0%, #b9874a 45%, #5a3d1b 100%)" }} />
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: d,
+          height: d * tilt,
+          borderRadius: "50%",
+          background: "radial-gradient(ellipse at 35% 30%, #ffe3b0 0%, #d9a15c 35%, #9c6a2f 75%, #6e4a20 100%)",
+          boxShadow: "inset 0 0 0 4px rgba(255,230,190,0.35), inset 0 0 0 10px rgba(120,80,30,0.25)",
+        }}
+      />
+    </div>
+  );
+}
+
+function CoinPile({ n, d = 230 }: { n: number; d?: number }) {
+  const h = 16;
+  return (
+    <div style={{ position: "relative", width: d * 1.9, height: n * h + d * 0.32 + 40 }}>
+      {Array.from({ length: n }).map((_, i) => {
+        const col = i % 3;
+        const row = Math.floor(i / 3);
+        return (
+          <Coin
+            key={i}
+            d={d}
+            style={{ left: col * d * 0.45 + ((i * 7) % 11) - 5, bottom: row * h * 3 * (col === 1 ? 1.15 : 1), zIndex: row * 3 + (col === 1 ? 2 : 1) }}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+function FallingCoins({ top }: { top: number }) {
+  const c: [number, number, number, number][] = [
+    [-160, 0, 0.55, -18], [90, 110, 0.75, 22], [-40, 230, 0.45, 8], [150, 330, 0.62, -30], [-140, 420, 0.8, 14],
+  ];
+  return (
+    <>
+      {c.map(([x, y, tilt, r], i) => (
+        <Coin key={i} d={150} tilt={tilt} rot={r} style={{ left: 540 - 75 + x, top: top + y, opacity: 1 - i * 0.1 }} />
+      ))}
+    </>
+  );
+}
+
 function S4() {
   return (
     <>
-      <div style={{ position: "absolute", top: 260, width: "100%", textAlign: "center", display: "flex", flexDirection: "column", gap: 24, alignItems: "center" }}>
+      <div style={{ position: "absolute", top: 300, width: "100%", textAlign: "center", display: "flex", flexDirection: "column", gap: 24, alignItems: "center" }}>
         <div style={small(54)}>średnia pensja netto</div>
         <div style={shine(210, 700)}>6 741 zł</div>
       </div>
-      <FallingNotes />
-      <div style={{ position: "absolute", left: 80, bottom: 330 }}>
-        <CarSilhouette width={560} opacity={0.55} />
+      <FallingCoins top={760} />
+      <div style={{ position: "absolute", left: "50%", bottom: 300, transform: "translateX(-50%)" }}>
+        <CoinPile n={3} />
       </div>
-      <div style={{ position: "absolute", right: 130, bottom: 290 }}>
-        <Stack n={3} />
-      </div>
-      <Tag>placeholder: banknoty rysowane</Tag>
+      <Tag>placeholder: monety rysowane</Tag>
     </>
   );
 }
@@ -207,17 +262,15 @@ function S4() {
 function S5() {
   return (
     <>
-      <div style={{ position: "absolute", top: 260, width: "100%", textAlign: "center", display: "flex", flexDirection: "column", gap: 20, alignItems: "center" }}>
+      <div style={{ position: "absolute", top: 300, width: "100%", textAlign: "center", display: "flex", flexDirection: "column", gap: 20, alignItems: "center" }}>
         <div style={small(54)}>pensje netto</div>
         <div style={shine(300, 700)}>60</div>
       </div>
-      <div style={{ position: "absolute", left: 80, bottom: 330 }}>
-        <CarSilhouette width={560} opacity={0.55} />
+      <FallingCoins top={760} />
+      <div style={{ position: "absolute", left: "50%", bottom: 300, transform: "translateX(-50%)" }}>
+        <CoinPile n={21} />
       </div>
-      <div style={{ position: "absolute", right: 110, bottom: 280 }}>
-        <Stack n={26} w={400} />
-      </div>
-      <Tag>placeholder: banknoty rysowane</Tag>
+      <Tag>placeholder: monety rysowane</Tag>
     </>
   );
 }
@@ -226,7 +279,7 @@ function S6() {
   return (
     <Center gap={10}>
       <div style={shine(560, 800, { letterSpacing: -24, filter: "drop-shadow(0 0 80px rgba(160,190,230,0.25))" })}>102</div>
-      <div style={{ ...small(80, { color: "#c8d0da" }) }}>pensji netto</div>
+      <div style={{ ...small(80) }}>pensji netto</div>
       <div style={{ ...small(40), marginTop: 20 }}>około 8,5 roku bez wydawania ani złotówki</div>
     </Center>
   );
@@ -277,8 +330,8 @@ function S7() {
           <div style={crop(964, 1045, 300, 368, 330, 964, 1045, 0)} />
         </div>
       </AbsoluteFill>
-      <AbsoluteFill style={{ background: "linear-gradient(180deg, #080a0e 0%, rgba(8,10,14,0) 28%, rgba(8,10,14,0) 75%, #080a0e 100%)" }} />
-      <div style={{ position: "absolute", top: 150, width: "100%", textAlign: "center", ...shine(76, 600) }}>takie auta kosztują ułamek</div>
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, #0b0d10 0%, rgba(11,13,16,0) 28%, rgba(11,13,16,0) 75%, #0b0d10 100%)" }} />
+      <div style={{ position: "absolute", top: 150, width: "100%", textAlign: "center", ...white(76, 600) }}>takie auta kosztują ułamek</div>
       <Tag>podgląd z zrzutu ekranu strony; zdjęcia aut tylko poglądowo</Tag>
     </>
   );
@@ -288,7 +341,7 @@ function S8() {
   const typed = "autopoleasi";
   return (
     <>
-      <div style={{ position: "absolute", top: 150, width: "100%", textAlign: "center", ...shine(88, 600), lineHeight: 1.1 }}>
+      <div style={{ position: "absolute", top: 150, width: "100%", textAlign: "center", ...white(88, 600), lineHeight: 1.1 }}>
         auta premium<br />po leasingu
       </div>
       <div
