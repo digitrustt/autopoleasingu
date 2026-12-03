@@ -10,6 +10,7 @@ import { FPS as PFPS, TOTAL as PTOTAL, PorscheReel } from "./compositions/Porsch
 import { PorscheStill } from "./compositions/PorscheStills/PorscheStills";
 import { BugattiStill } from "./compositions/BugattiStills/BugattiStills";
 import { BugattiReel, totalFrames as bugattiFrames, FPS as BFPS } from "./compositions/BugattiReel/BugattiReel";
+import { OutroReel, FPS as OFPS, TOTAL as OTOTAL } from "./compositions/OutroReel/OutroReel";
 import { SAMPLE_DEAL } from "./data/deal";
 
 /*
@@ -50,6 +51,7 @@ export function Root() {
       defaultProps={{ audio: false, endCard: false }}
       calculateMetadata={({ props }) => ({ durationInFrames: bugattiFrames(props.endCard) })}
     />
+    <Composition id="OutroReel" component={OutroReel} width={1080} height={1920} fps={OFPS} durationInFrames={OTOTAL} defaultProps={{}} />
     </>
   );
 }
