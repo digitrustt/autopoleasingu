@@ -21,6 +21,7 @@ const { values: args } = parseArgs({
     voice: { type: "string" },
     model: { type: "string", default: "eleven_v3" },
     only: { type: "string" },
+    scenes: { type: "string" },
     "list-voices": { type: "boolean", default: false },
   },
 });
@@ -51,7 +52,7 @@ await mkdir(out, { recursive: true });
 
 if (!args.only || args.only === "vo") {
   if (!args.voice) throw new Error("--voice <id> (lista: --list-voices)");
-  for (const s of [...SCENES, { id: "outro", frames: 9999, vo: OUTRO_VO }]) {
+  for (const s of [...SCENES, { id: "outro", frames: 9999, vo: OUTRO_VO }].filter((x) => !args.scenes || args.scenes.split(",").includes(x.id))) {
     await post(
       `/v1/text-to-speech/${args.voice}?output_format=mp3_44100_128`,
       {
