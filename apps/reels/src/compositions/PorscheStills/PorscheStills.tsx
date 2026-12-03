@@ -7,7 +7,7 @@ import { GEIST } from "../../brand/fonts";
  * Jedna klatka na scene (props.scene 1-8), bez animacji. Jedno, stale tlo.
  */
 
-const SHINE = "linear-gradient(180deg, #ffffff 0%, #dfe6ee 45%, #8e99a8 100%)";
+export const SHINE = "linear-gradient(180deg, #ffffff 0%, #dfe6ee 45%, #8e99a8 100%)";
 const SOFT = "#8b95a1";
 
 /** Jednolite tlo strony: --color-ink z apps/web/app/globals.css. */
@@ -69,7 +69,7 @@ function Tag({ children }: { children: ReactNode }) {
 
 /* ---------- placeholdery ---------- */
 
-function CarSilhouette({ width = 1300, opacity = 1 }: { width?: number; opacity?: number }) {
+export function CarSilhouette({ width = 1300, opacity = 1 }: { width?: number; opacity?: number }) {
   return <img src={staticFile("stills/porsche.png")} style={{ width, opacity, filter: "drop-shadow(0 40px 40px rgba(0,0,0,0.6))" }} />;
 }
 
@@ -191,7 +191,7 @@ function S3() {
 }
 
 /* Groszowki: metaliczne monety (CSS), stos widziany lekko z gory. */
-function Coin({ d = 200, tilt = 0.32, rot = 0, style }: { d?: number; tilt?: number; rot?: number; style?: CSSProperties }) {
+export function Coin({ d = 200, tilt = 0.32, rot = 0, style }: { d?: number; tilt?: number; rot?: number; style?: CSSProperties }) {
   return (
     <div style={{ position: "absolute", width: d, height: d * tilt + 18, transform: `rotate(${rot}deg)`, ...style }}>
       <div style={{ position: "absolute", left: 0, top: 18, width: d, height: d * tilt, borderRadius: "50%", background: "linear-gradient(90deg, #6b4a22 0%, #b9874a 45%, #5a3d1b 100%)" }} />
