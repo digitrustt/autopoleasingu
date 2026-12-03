@@ -200,7 +200,7 @@ function Speed({ f }: { f: number }) {
       </Abs>
       <Abs top={1430} style={merge(pop(t - 104, 50), leave(dur - t, 9))}>
         <div style={white(98, 600, { letterSpacing: -3 })}>
-          <span style={shine(98, 700)}>257 mph</span> ≈ 413 km/h
+          rekord: <span style={shine(98, 700)}>413 km/h</span>
         </div>
       </Abs>
     </>
@@ -214,7 +214,7 @@ function Tyres({ f }: { f: number }) {
   const dur = SCENES[3].frames;
   const t = f - s;
   if (t < 0 || t >= dur) return null;
-  const price = Math.round(interpolate(t, [20, 108], [0, 9000], { ...clamp, easing: easeOut }) / 100) * 100;
+  const price = Math.round(interpolate(t, [20, 108], [0, 45000], { ...clamp, easing: easeOut }) / 500) * 500;
   const bar = interpolate(t, [118, 140], [0, 1], { ...clamp, easing: easeInOut });
   const out = leave(dur - t, 10, -160);
   return (
@@ -247,7 +247,7 @@ function Tyres({ f }: { f: number }) {
             })}
           </div>
           <div style={{ position: "absolute", left: 0, right: 0, top: 650, textAlign: "center", ...pop(t - 18, 30) }}>
-            <div style={shine(110, 700, { letterSpacing: -4 })}>ok. {fmt(price)} £</div>
+            <div style={shine(110, 700, { letterSpacing: -4 })}>ok. {fmt(price)} zł</div>
           </div>
         </Glass>
       </div>
@@ -259,9 +259,9 @@ function Tyres({ f }: { f: number }) {
           <div style={{ position: "absolute", left: `calc(${bar * 100}% - 26px)`, top: -11, width: 40, height: 40, borderRadius: 20, background: "#fff", boxShadow: "0 0 24px rgba(255,255,255,0.5)", ...pop(t - 116, 0, 0.3) }} />
         </div>
         <div style={{ ...white(78, 600, { letterSpacing: -2 }), ...pop(t - 128, 40) }}>
-          do <span style={shine(78, 700)}>42 000 $</span>
+          do <span style={shine(78, 700)}>150 000 zł</span>
         </div>
-        <div style={{ ...soft(30, { color: "#5b6572" }), ...pop(t - 136, 20) }}>zakres z dwóch źródeł: parkers, supercar blondie</div>
+        <div style={{ ...soft(30, { color: "#5b6572" }), ...pop(t - 136, 20) }}>zakres z parkers i supercar blondie, przeliczony na zł (kursy przybliżone)</div>
       </Abs>
     </>
   );
@@ -280,7 +280,7 @@ function Service({ f }: { f: number }) {
   return (
     <>
       <Abs top={300} style={leave(dur - t, 9)}>
-        <Letters text="co kilka tysięcy mil" t={t - 2} stagger={0.8} style={white(112, 600, { letterSpacing: -4 })} />
+        <Letters text="co kilka tysięcy km" t={t - 2} stagger={0.8} style={white(112, 600, { letterSpacing: -4 })} />
       </Abs>
       <div style={{ position: "absolute", top: 500, left: 0, right: 0, display: "flex", justifyContent: "center", ...merge(pop(t - 6, 240, 0.92), collapse) }}>
         <Glass w={860} h={900} r={72}>
@@ -293,7 +293,7 @@ function Service({ f }: { f: number }) {
           </div>
           <div style={{ position: "absolute", left: 0, right: 0, top: 610, textAlign: "center" }}>
             <div style={shine(150, 700, { letterSpacing: -6 })}>
-              {fmt(p * 1875)} <span style={white(70, 500, { color: SOFT })}>mil</span>
+              {fmt(p * 3200)} <span style={white(70, 500, { color: SOFT })}>km</span>
             </div>
             <div style={{ ...white(64, 500), marginTop: 6, ...pop(t - 100, 30) }}>lub 1,5 roku</div>
           </div>

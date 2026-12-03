@@ -13,11 +13,11 @@ export interface SceneDef {
 }
 
 export const SCENES: SceneDef[] = [
-  { id: "tank", frames: 88, vo: "[confident] Bugatti Chiron ma bak na sto litrów." },
-  { id: "drain", frames: 118, vo: "Przy pełnej prędkości... opróżnia go w około dziewięć minut." },
-  { id: "speed", frames: 229, vo: "[impressed] Chiron Sport przekroczył dwieście pięćdziesiąt siedem mil na godzinę. Czyli około czterysta trzynaście kilometrów na godzinę." },
-  { id: "tyres", frames: 159, vo: "Komplet opon? Od kilkunastu... do kilkudziesięciu tysięcy dolarów." },
-  { id: "service", frames: 176, vo: "W wersji pur sport producent kazał wymieniać opony po niecałych dwóch tysiącach mil." },
+  { id: "tank", frames: 99, vo: "[confident] Bugatti Chiron ma bak na sto litrów." },
+  { id: "drain", frames: 130, vo: "Przy pełnej prędkości opróżnia go w około dziewięć minut." },
+  { id: "speed", frames: 150, vo: "[impressed] Chiron Sport przekroczył czterysta trzynaście kilometrów na godzinę." },
+  { id: "tyres", frames: 140, vo: "Komplet opon, od kilkudziesięciu do ponad stu tysięcy złotych." },
+  { id: "service", frames: 216, vo: "W wersji pur sport producent kazał wymieniać opony po niecałych trzech tysiącach dwustu kilometrów." },
   { id: "question", frames: 75, vo: "[playfully] Dałbyś radę?" },
 ];
 /** Opcjonalna klatka koncowa (props.endCard). Bez lektora. */
@@ -50,33 +50,29 @@ export const SFX_FILES: Record<string, [string, number]> = {
   "warn.mp3": ["car low fuel warning soft electronic beep, two short tones, premium dashboard", 0.8],
 };
 
-/** Ticki licznika w scenie 1 (co 4 klatki, gdy pierscien sie napelnia). */
-const fillTicks: Sfx[] = [];
-for (let t = 6; t <= 58; t += 4) fillTicks.push({ at: at("tank", t), file: "ui-tick.mp3", volume: 0.18 });
 
 export const SFX: Sfx[] = [
-  { at: at("tank", 0), file: "nozzle.mp3", volume: 0.8 },
-  { at: at("tank", 14), file: "pour.mp3", volume: 0.45 },
-  ...fillTicks,
-  { at: at("tank", 66), file: "chime.mp3", volume: 0.35 },
-  { at: at("drain", 2), file: "start.mp3", volume: 0.75 },
-  { at: at("drain", 60), file: "rev.mp3", volume: 0.55 },
-  { at: at("drain", 100), file: "warn.mp3", volume: 0.55 },
-  { at: at("speed", -6), file: "whoosh.mp3", volume: 0.5 },
-  { at: at("speed", 0), file: "rev.mp3", volume: 0.85 },
-  { at: at("speed", 84), file: "flyby.mp3", volume: 0.9 },
-  { at: at("speed", 104), file: "impact.mp3", volume: 0.7 },
-  { at: at("tyres", -6), file: "whoosh.mp3", volume: 0.45 },
-  { at: at("tyres", 16), file: "tyre.mp3", volume: 0.6 },
-  { at: at("tyres", 24), file: "tyre.mp3", volume: 0.5 },
-  { at: at("tyres", 32), file: "tyre.mp3", volume: 0.55 },
-  { at: at("tyres", 40), file: "tyre.mp3", volume: 0.5 },
-  { at: at("tyres", 76), file: "whoosh.mp3", volume: 0.3 },
-  { at: at("tyres", 110), file: "chime.mp3", volume: 0.45 },
-  { at: at("tyres", 128), file: "ui-tick.mp3", volume: 0.4 },
-  { at: at("service", -6), file: "whoosh.mp3", volume: 0.45 },
-  { at: at("service", 16), file: "odometer.mp3", volume: 0.4 },
-  { at: at("service", 102), file: "chime.mp3", volume: 0.45 },
-  { at: at("question", 0), file: "flyby.mp3", volume: 0.35 },
-  { at: at("question", 18), file: "drop.mp3", volume: 0.85 },
+  { at: at("tank", 0), file: "nozzle.mp3", volume: 0.36 },
+  { at: at("tank", 14), file: "pour.mp3", volume: 0.20 },
+    { at: at("tank", 66), file: "chime.mp3", volume: 0.16 },
+  { at: at("drain", 2), file: "start.mp3", volume: 0.34 },
+  { at: at("drain", 60), file: "rev.mp3", volume: 0.25 },
+  { at: at("drain", 100), file: "warn.mp3", volume: 0.25 },
+  { at: at("speed", -6), file: "whoosh.mp3", volume: 0.23 },
+  { at: at("speed", 0), file: "rev.mp3", volume: 0.38 },
+  { at: at("speed", 84), file: "flyby.mp3", volume: 0.41 },
+  { at: at("speed", 104), file: "impact.mp3", volume: 0.32 },
+  { at: at("tyres", -6), file: "whoosh.mp3", volume: 0.20 },
+  { at: at("tyres", 16), file: "tyre.mp3", volume: 0.27 },
+  { at: at("tyres", 24), file: "tyre.mp3", volume: 0.23 },
+  { at: at("tyres", 32), file: "tyre.mp3", volume: 0.25 },
+  { at: at("tyres", 40), file: "tyre.mp3", volume: 0.23 },
+  { at: at("tyres", 76), file: "whoosh.mp3", volume: 0.14 },
+  { at: at("tyres", 110), file: "chime.mp3", volume: 0.20 },
+  { at: at("tyres", 128), file: "ui-tick.mp3", volume: 0.18 },
+  { at: at("service", -6), file: "whoosh.mp3", volume: 0.20 },
+  { at: at("service", 16), file: "odometer.mp3", volume: 0.18 },
+  { at: at("service", 102), file: "chime.mp3", volume: 0.20 },
+  { at: at("question", 0), file: "flyby.mp3", volume: 0.16 },
+  { at: at("question", 18), file: "drop.mp3", volume: 0.38 },
 ];
