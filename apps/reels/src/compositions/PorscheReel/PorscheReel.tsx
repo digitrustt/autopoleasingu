@@ -170,7 +170,7 @@ function S3() {
   return (
     <Col gap={30}>
       <Pop at={0}>
-        <Shine size={200} sweep={interpolate(f, [30, 52], [0, 1], clamp)}>{fmt(v)} zł</Shine>
+        <Shine size={176} sweep={interpolate(f, [30, 52], [0, 1], clamp)}>{fmt(v)} zł</Shine>
       </Pop>
       <Pop at={22}><Plain size={56} weight={400}>nowe, cena bazowa</Plain></Pop>
     </Col>
