@@ -10,13 +10,13 @@ import { GEIST } from "../../brand/fonts";
  */
 
 export const INK = "#0b0d10";
-const SHINE = "linear-gradient(180deg, #ffffff 0%, #dfe6ee 45%, #8e99a8 100%)";
-const WHITE = "#f2f5f9";
-const SOFT = "#8b95a1";
+export const SHINE = "linear-gradient(180deg, #ffffff 0%, #dfe6ee 45%, #8e99a8 100%)";
+export const WHITE = "#f2f5f9";
+export const SOFT = "#8b95a1";
 /* jedyny kolor poza szarosciami niesie informacje: pusty bak */
-const WARN = "#ff6a57";
+export const WARN = "#ff6a57";
 
-const base = (size: number, weight: number, extra: CSSProperties = {}): CSSProperties => ({
+export const base = (size: number, weight: number, extra: CSSProperties = {}): CSSProperties => ({
   fontFamily: GEIST,
   fontSize: size,
   fontWeight: weight,
@@ -26,10 +26,10 @@ const base = (size: number, weight: number, extra: CSSProperties = {}): CSSPrope
   whiteSpace: "nowrap",
   ...extra,
 });
-const shine = (size: number, weight = 700, extra: CSSProperties = {}): CSSProperties =>
+export const shine = (size: number, weight = 700, extra: CSSProperties = {}): CSSProperties =>
   base(size, weight, { backgroundImage: SHINE, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", ...extra });
-const white = (size: number, weight = 600, extra: CSSProperties = {}): CSSProperties => base(size, weight, { color: WHITE, ...extra });
-const soft = (size: number, extra: CSSProperties = {}): CSSProperties => base(size, 400, { color: SOFT, letterSpacing: -0.4, ...extra });
+export const white = (size: number, weight = 600, extra: CSSProperties = {}): CSSProperties => base(size, weight, { color: WHITE, ...extra });
+export const soft = (size: number, extra: CSSProperties = {}): CSSProperties => base(size, 400, { color: SOFT, letterSpacing: -0.4, ...extra });
 
 /** Faza wejscia 0..1 -> styl "przechwycony w locie" (sprezyste wejscie: przesuniecie, skala, rozmycie). */
 const ent = (o: number, dy = 48): CSSProperties => ({
@@ -41,7 +41,7 @@ const ent = (o: number, dy = 48): CSSProperties => ({
 /* ---------- komponenty "jak z apple" ---------- */
 
 /** Szklany panel: delikatny gradient swiatla od gory, 1 px krawedz, wewnetrzny blik. */
-function Glass({ w, h, r = 56, style, children }: { w: number; h: number; r?: number; style?: CSSProperties; children?: ReactNode }) {
+export function Glass({ w, h, r = 56, style, children }: { w: number; h: number; r?: number; style?: CSSProperties; children?: ReactNode }) {
   return (
     <div
       style={{
@@ -71,7 +71,7 @@ function arcPath(cx: number, cy: number, r: number, a0: number, a1: number) {
 }
 
 /** Pierscien paliwa (styl Activity Rings): tor, gruby zaokraglony luk z gradientem, szklana tarcza w srodku. */
-function FuelRing({ size = 800, p, warn = false, children }: { size?: number; p: number; warn?: boolean; children?: ReactNode }) {
+export function FuelRing({ size = 800, p, warn = false, children }: { size?: number; p: number; warn?: boolean; children?: ReactNode }) {
   const stroke = 62;
   const r = (size - stroke) / 2 - 8;
   const c = 2 * Math.PI * r;
@@ -109,7 +109,7 @@ function FuelRing({ size = 800, p, warn = false, children }: { size?: number; p:
   );
 }
 
-function PumpGlyph({ s = 64, color = SOFT }: { s?: number; color?: string }) {
+export function PumpGlyph({ s = 64, color = SOFT }: { s?: number; color?: string }) {
   return (
     <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
       <path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16" />
@@ -120,7 +120,7 @@ function PumpGlyph({ s = 64, color = SOFT }: { s?: number; color?: string }) {
   );
 }
 
-function ClockChip({ time, warn = false }: { time: string; warn?: boolean }) {
+export function ClockChip({ time, warn = false }: { time: string; warn?: boolean }) {
   const col = warn ? WARN : WHITE;
   return (
     <Glass w={470} h={150} r={75} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 28 }}>
@@ -137,7 +137,7 @@ function ClockChip({ time, warn = false }: { time: string; warn?: boolean }) {
 const V_MAX = 450;
 const A0 = 150;
 const SWEEP = 240;
-function Speedo({ size = 880, v, warm = false }: { size?: number; v: number; warm?: boolean }) {
+export function Speedo({ size = 880, v, warm = false }: { size?: number; v: number; warm?: boolean }) {
   const cx = size / 2;
   const cy = size / 2;
   const R = size / 2 - 60;
@@ -185,7 +185,7 @@ function Speedo({ size = 880, v, warm = false }: { size?: number; v: number; war
   );
 }
 
-function TyreIcon({ s = 190, o = 1 }: { s?: number; o?: number }) {
+export function TyreIcon({ s = 190, o = 1 }: { s?: number; o?: number }) {
   const lugs = Array.from({ length: 36 });
   return (
     <svg width={s} height={s} viewBox="0 0 100 100" style={{ opacity: o }}>
@@ -208,7 +208,7 @@ function TyreIcon({ s = 190, o = 1 }: { s?: number; o?: number }) {
 }
 
 /** Bugatti ze zdjecia uzytkownika: czarne auto na ciemnym tle - dostaje miekka poswiate i odbicie, zeby bylo czytelne. */
-function Car({ width = 900, glow = 1, reflect = true, style }: { width?: number; glow?: number; reflect?: boolean; style?: CSSProperties }) {
+export function Car({ width = 900, glow = 1, reflect = true, style }: { width?: number; glow?: number; reflect?: boolean; style?: CSSProperties }) {
   const h = width;
   return (
     <div style={{ position: "relative", width, height: h * 0.62, ...style }}>

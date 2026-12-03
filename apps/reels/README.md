@@ -61,3 +61,16 @@ curl -o /tmp/car.webp "https://file.aiquickdraw.com/imgcompressed/img/compressed
 python3 -c "from PIL import Image; Image.open('/tmp/car.webp').save('public/stills/bugatti.png')"
 REMOTION_BROWSER=/sciezka/do/chrome-headless-shell npx tsx scripts/render-bugatti-stills.ts   # -> stills/bugatti/*.png
 ```
+
+## BugattiReel (rolka C, ~29 s)
+
+Animacja ze stilli powyzej: jedna ciagla os czasu, pierscien paliwa przechodzi ze sceny 1 do 2 i zapada sie w punkt,
+z ktorego rozkwita predkosciomierz. Czasy, lektor i efekty: `src/compositions/BugattiReel/script.ts`.
+
+```bash
+npx tsx scripts/bugatti-audio.ts --list-voices          # wybierz glos
+npx tsx scripts/bugatti-audio.ts --voice <id>           # lektor + efekty + podklad -> public/bugatti/
+npx remotion render src/index.ts BugattiReel out/bugatti.mp4 --props='{"audio":true,"endCard":false}'
+```
+
+`endCard: true` dokleja opcjonalna klatke koncowa z autopoleasingu.pl (+2,2 s). Zdjecie auta: patrz wyzej (`public/stills/bugatti.png`).
