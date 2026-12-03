@@ -50,3 +50,14 @@ cd apps/reels && npx remotion render src/index.ts BrandReel out/brand-reel.mp4 -
 
 Bez `voice` gra tylko zastepczy podklad (`public/bed.mp3`, syntetyczny). Liczby w scenie 3 to `SAMPLE_DEAL`
 (opisane na ekranie jako "przyklad"). Geist: plik z pakietu `geist` (SIL OFL) w `public/fonts`.
+
+## Podglądy rolki Bugatti (stille)
+
+Statyczne klatki kluczowe (bez animacji) rolki „bugatti chiron: 9 minut do pustego baku": `src/compositions/BugattiStills`, opisy ruchu i źródła liczb w `stills/bugatti/opisy-scen.md`.
+
+```bash
+# zdjecie auta (od uzytkownika, prawa nieznane) NIE jest w repo: public/stills/ jest w .gitignore
+curl -o /tmp/car.webp "https://file.aiquickdraw.com/imgcompressed/img/compressed_16a75d24f420b93e42d98beeaa1a8fcd.webp"
+python3 -c "from PIL import Image; Image.open('/tmp/car.webp').save('public/stills/bugatti.png')"
+REMOTION_BROWSER=/sciezka/do/chrome-headless-shell npx tsx scripts/render-bugatti-stills.ts   # -> stills/bugatti/*.png
+```

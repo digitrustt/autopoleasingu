@@ -8,6 +8,7 @@ import {
 import { BRAND_DURATION, BRAND_FPS, BrandReel } from "./compositions/BrandReel/BrandReel";
 import { FPS as PFPS, TOTAL as PTOTAL, PorscheReel } from "./compositions/PorscheReel/PorscheReel";
 import { PorscheStill } from "./compositions/PorscheStills/PorscheStills";
+import { BugattiStill } from "./compositions/BugattiStills/BugattiStills";
 import { SAMPLE_DEAL } from "./data/deal";
 
 /*
@@ -37,6 +38,7 @@ export function Root() {
     />
     <Composition id="PorscheReel" component={PorscheReel} width={1080} height={1920} fps={PFPS} durationInFrames={PTOTAL} defaultProps={{ audio: false }} />
     <Composition id="PorscheStill" component={PorscheStill} width={1080} height={1920} fps={30} durationInFrames={1} defaultProps={{ scene: 1 }} />
+    <Composition id="BugattiStill" component={BugattiStill} width={1080} height={1920} fps={30} durationInFrames={1} defaultProps={{ scene: 1, k: 1 }} />
     </>
   );
 }
