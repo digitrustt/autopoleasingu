@@ -59,7 +59,7 @@ if (!args.only || args.only === "vo") {
         model_id: args.model,
         language_code: "pl",
         // niska stabilnosc = wiecej ekspresji (v3), wysoka zgodnosc z barwa glosu
-        voice_settings: { stability: 0.35, similarity_boost: 0.85, style: 0.6, speed: 1.05 },
+        voice_settings: { stability: 0.4, similarity_boost: 0.8, style: 0.5, speed: 1.12 },
       },
       `vo-${s.id}.mp3`,
     );
