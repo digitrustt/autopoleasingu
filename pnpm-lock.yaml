@@ -23,6 +23,9 @@ importers:
       '@auta/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@fontsource/geist-sans':
+        specifier: ^5.3.0
+        version: 5.3.0
       '@fontsource/inter':
         specifier: ^5.3.0
         version: 5.3.0
@@ -35,7 +38,13 @@ importers:
       '@remotion/fonts':
         specifier: 4.0.548
         version: 4.0.548(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@remotion/media-utils':
+        specifier: 4.0.548
+        version: 4.0.548(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@remotion/renderer':
+        specifier: 4.0.548
+        version: 4.0.548(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@remotion/transitions':
         specifier: 4.0.548
         version: 4.0.548(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       drizzle-orm:
@@ -71,7 +80,7 @@ importers:
         version: 1.28.0(react@19.2.8)
       next:
         specifier: ^15.1.3
-        version: 15.5.22(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+        version: 15.5.22(@babel/core@7.29.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       posthog-js:
         specifier: ^1.413.3
         version: 1.413.3
@@ -675,6 +684,9 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@fontsource/geist-sans@5.3.0':
+    resolution: {integrity: sha512-AmG7cE1AvE4NHROPaOl1sN+a02cB5xy6pA/ZV76HXqWTCsJTV2SCBc9DTFHfJqnVOODm7HhXIYtUIb75NP5QXQ==}
+
   '@fontsource/inter@5.3.0':
     resolution: {integrity: sha512-RofMylZmjlJEfELXeNHFWBRcSs75rGU/6bV2S2jfnvv/3rPXPGe0LgUJTklcHZ9lM4OZmAVFhcJPnACfb91A3g==}
 
@@ -1000,6 +1012,12 @@ packages:
       react: '>=16.8.0'
       react-dom: '>=16.8.0'
 
+  '@remotion/motion-blur@4.0.548':
+    resolution: {integrity: sha512-3gyAmjeah5u8autbBH7xc3M72t5Q+cgsBJ4+cZAR6BAPdBEAum053LTqJwD9bYNYLDUmGEI6/xZT89/AvFSthg==}
+    peerDependencies:
+      react: '>=16.8.0'
+      react-dom: '>=16.8.0'
+
   '@remotion/openai-whisper@4.0.548':
     resolution: {integrity: sha512-NxJO9/oeVsSUj5VH2vSH8ozMMVTG2bvien4LNY7v7lGSMeydONKJ+Wv7F8Rd+iPvwNizsRITSF9bIrrKX5/8kQ==}
 
@@ -1020,6 +1038,12 @@ packages:
 
   '@remotion/sdk@4.0.548':
     resolution: {integrity: sha512-ySKy8ozFA8MF5Lo1EQ2Dvli0/EzNmDEJ0MMRwZADXqtxNmv6p40a5Iwb+488PzLbd7HPWBBQoWHA7vMXKwqiHQ==}
+    peerDependencies:
+      react: '>=16.8.0'
+      react-dom: '>=16.8.0'
+
+  '@remotion/shapes@4.0.548':
+    resolution: {integrity: sha512-51w4MGGb+QosXrilukAoiJq6WMFSkoP38RIzu04dDxC6bKFrUWyL1WyST4nrbvMgwLMUc1OxkrHCjJxw46jBow==}
     peerDependencies:
       react: '>=16.8.0'
       react-dom: '>=16.8.0'
@@ -1051,6 +1075,12 @@ packages:
 
   '@remotion/timeline-utils@4.0.548':
     resolution: {integrity: sha512-bc9NTpciek3fLP+wY1XzYUXuFaj3OWGwNWWNQeBG/zbkZezZn65FOf+YbUBMnsZDBN0+ghg3VXC8IaRODT0H+A==}
+
+  '@remotion/transitions@4.0.548':
+    resolution: {integrity: sha512-5k+QnBLY9NM4WngJTndaub626k2pmKRU3R4SVMBaNRwJ/oHAygPzS7uh5WXp1di6PLBerI2MtL+z3DRqhp/GnA==}
+    peerDependencies:
+      react: '>=16.8.0'
+      react-dom: '>=16.8.0'
 
   '@remotion/web-renderer@4.0.548':
     resolution: {integrity: sha512-8HS5+O+zhyE5rKRUobFMGyR2/zDXdnR8+Om7+zwrXFUsVEcNu9Iq+9r1rFJDGJJJjJN2YPznZ+G9inKRx9VsPg==}
@@ -2814,6 +2844,8 @@ snapshots:
   '@esbuild/win32-x64@0.28.1':
     optional: true
 
+  '@fontsource/geist-sans@5.3.0': {}
+
   '@fontsource/inter@5.3.0': {}
 
   '@img/colour@1.1.0':
@@ -3144,6 +3176,12 @@ snapshots:
       remotion: 4.0.548(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       zod: 4.6.7
 
+  '@remotion/motion-blur@4.0.548(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
+    dependencies:
+      react: 19.2.8
+      react-dom: 19.2.8(react@19.2.8)
+      remotion: 4.0.548(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+
   '@remotion/openai-whisper@4.0.548':
     dependencies:
       '@remotion/captions': 4.0.548
@@ -3188,6 +3226,13 @@ snapshots:
     dependencies:
       '@remotion/player': 4.0.548(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@remotion/studio-shared': 4.0.548(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      react: 19.2.8
+      react-dom: 19.2.8(react@19.2.8)
+      remotion: 4.0.548(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+
+  '@remotion/shapes@4.0.548(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
+    dependencies:
+      '@remotion/paths': 4.0.548(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
       remotion: 4.0.548(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -3288,6 +3333,15 @@ snapshots:
     transitivePeerDependencies:
       - react
       - react-dom
+
+  '@remotion/transitions@4.0.548(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
+    dependencies:
+      '@remotion/motion-blur': 4.0.548(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@remotion/paths': 4.0.548(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@remotion/shapes': 4.0.548(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      react: 19.2.8
+      react-dom: 19.2.8(react@19.2.8)
+      remotion: 4.0.548(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
 
   '@remotion/web-renderer@4.0.548(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
@@ -4109,7 +4163,7 @@ snapshots:
 
   neo-async@2.6.2: {}
 
-  next@15.5.22(react-dom@19.2.8(react@19.2.8))(react@19.2.8):
+  next@15.5.22(@babel/core@7.29.17)(react-dom@19.2.8(react@19.2.8))(react@19.2.8):
     dependencies:
       '@next/env': 15.5.22
       '@swc/helpers': 0.5.15
@@ -4117,7 +4171,7 @@ snapshots:
       postcss: 8.4.31
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
-      styled-jsx: 5.1.6(react@19.2.8)
+      styled-jsx: 5.1.6(@babel/core@7.29.17)(react@19.2.8)
     optionalDependencies:
       '@next/swc-darwin-arm64': 15.5.22
       '@next/swc-darwin-x64': 15.5.22
@@ -4429,10 +4483,12 @@ snapshots:
     dependencies:
       webpack: 5.105.0(esbuild@0.28.1)(postcss@8.5.25)
 
-  styled-jsx@5.1.6(react@19.2.8):
+  styled-jsx@5.1.6(@babel/core@7.29.17)(react@19.2.8):
     dependencies:
       client-only: 0.0.1
       react: 19.2.8
+    optionalDependencies:
+      '@babel/core': 7.29.17
 
   supports-color@8.1.1:
     dependencies:
