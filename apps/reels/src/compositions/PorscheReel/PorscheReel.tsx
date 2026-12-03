@@ -189,7 +189,7 @@ function CoinScene({ count, spawnEvery, startAt }: { count: number; spawnEvery: 
     const age = f - born;
     if (born < startAt || age < 0 || age > 18) continue;
     const t = age / 18;
-    const y = interpolate(t, [0, 1], [-260, 1920 - pileBottom - 140 - count * 5], { easing: Easing.in(Easing.quad) });
+    const y = interpolate(t, [0, 1], [640, 1920 - pileBottom - 140 - count * 5], { easing: Easing.in(Easing.quad) });
     const seed = (born * 37) % 100;
     falling.push(
       <Coin
@@ -197,7 +197,7 @@ function CoinScene({ count, spawnEvery, startAt }: { count: number; spawnEvery: 
         d={150}
         tilt={0.3 + 0.5 * Math.abs(Math.sin(age * 0.5 + seed))}
         rot={(seed - 50) * 0.6 + age * 4}
-        style={{ left: 540 - 75 + (seed - 50) * 3, top: y }}
+        style={{ left: 540 - 75 + (seed - 50) * 3, top: y, opacity: interpolate(age, [0, 4], [0, 1], clamp) }}
       />,
     );
   }
@@ -229,10 +229,15 @@ function S4() {
   return (
     <>
       <CoinScene count={count} spawnEvery={8} startAt={-4} />
-      <Col top={300} gap={24}>
+      <AbsoluteFill style={{ zIndex: 100 }}><Col top={300} gap={24}>
         <Pop at={0}><Plain size={54} weight={400}>średnia pensja netto</Plain></Pop>
-        <Pop at={6}><Shine size={210} sweep={interpolate(f, [16, 38], [0, 1], clamp)}>6 741 zł</Shine></Pop>
-      </Col>
+        <Pop at={4}>
+          <Shine size={210} sweep={interpolate(f, [34, 56], [0, 1], clamp)}>
+            {fmt(interpolate(f, [4, 32], [0, 6741], { ...clamp, easing: easeOut }))} zł
+          </Shine>
+        </Pop>
+        <Pop at={30}><Plain size={40} weight={400} color={SOFT}>brutto 9 405 zł</Plain></Pop>
+      </Col></AbsoluteFill>
     </>
   );
 }
@@ -240,17 +245,17 @@ function S4() {
 function S5({ dur }: { dur: number }) {
   const f = useCurrentFrame();
   // licznik przyspiesza: poczatek wolno (slychac kazda kase), potem leci
-  const n = Math.max(1, Math.round(interpolate(f, [0, dur - 8], [1, 102], { ...clamp, easing: Easing.bezier(0.5, 0, 0.75, 1) })));
+  const n = Math.max(1, Math.round(interpolate(f, [0, dur - 4], [1, 102], { ...clamp, easing: Easing.bezier(0.4, 0, 0.7, 1) })));
   const pulse = 1 + 0.04 * Math.max(0, Math.cos(f * 1.2));
   return (
     <>
-      <CoinScene count={3 + Math.floor((n / 102) * 21)} spawnEvery={4} startAt={0} />
-      <Col top={300} gap={20}>
-        <Pop at={0}><Plain size={54} weight={400}>pensje netto</Plain></Pop>
+      <CoinScene count={3 + Math.floor((n / 102) * 21)} spawnEvery={3} startAt={-12} />
+      <AbsoluteFill style={{ zIndex: 100 }}><Col top={300} gap={20}>
+        <Plain size={54} weight={400}>średnich pensji netto</Plain>
         <div style={{ transform: `scale(${pulse})` }}>
           <Shine size={300} sweep={0}>{n}</Shine>
         </div>
-      </Col>
+      </Col></AbsoluteFill>
     </>
   );
 }
@@ -271,8 +276,8 @@ function S6() {
           102
         </Shine>
       </div>
-      <Pop at={8}><Plain size={80} weight={400}>pensji netto</Plain></Pop>
-      <Pop at={20}><Plain size={40} weight={400} color={SOFT} style={{ marginTop: 20 }}>około 8,5 roku bez wydawania ani złotówki</Plain></Pop>
+      <Pop at={6}><Plain size={80} weight={400}>średnich pensji netto</Plain></Pop>
+      <Pop at={20}><Plain size={40} weight={400} color={SOFT} style={{ marginTop: 20 }}>102 miesiące bez jedzenia</Plain></Pop>
     </Col>
   );
 }
@@ -412,7 +417,7 @@ export function PorscheReel({ audio }: { audio: boolean }) {
             <SceneShell dur={i === SCENES.length - 1 ? s.frames + 100 : s.frames}>
               <C dur={s.frames} />
             </SceneShell>
-            {audio ? <Audio src={staticFile(`porsche/vo-${s.id}.mp3`)} /> : null}
+            {audio && s.vo ? <Audio src={staticFile(`porsche/vo-${s.id}.mp3`)} /> : null}
           </Sequence>
         );
       })}
