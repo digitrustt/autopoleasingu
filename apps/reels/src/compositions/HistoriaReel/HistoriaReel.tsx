@@ -20,7 +20,9 @@ const PAD = 12; // oddech po lektorze
 const VO_AT = 3; // lektor startuje 3 klatki po wejsciu sceny
 const OVERLAP = 8; // scena wychodzi (blur w gore) juz pod wejscie nastepnej
 
-export const DUR = (durations as number[]).map((s, i) => Math.round(s * FPS) + (i === 0 ? 14 : PAD + VO_AT));
+/** dodatkowy oddech w scenach, ktore musza "wybrzmiec" (numer sceny -> klatki) */
+const EXTRA: Record<number, number> = { 16: 30, 23: 18 };
+export const DUR = (durations as number[]).map((s, i) => Math.round(s * FPS) + (i === 0 ? 14 : PAD + VO_AT) + (EXTRA[i + 1] ?? 0));
 export const START = DUR.map((_, i) => DUR.slice(0, i).reduce((a, b) => a + b, 0));
 export const BODY = DUR.reduce((a, b) => a + b, 0);
 export const TOTAL = BODY + OUTRO_FRAMES;
@@ -145,7 +147,7 @@ function S({ n }: { n: number }) {
           </In>
           <In d={0} scale={1.35} dy={0} blur={24}>
             <Center top={720} gap={0}>
-              <span style={{ ...shine(200, 900, { letterSpacing: -12 }), transform: `rotate(-2deg) translateX(${shake - 8}px)` }}>pojebana</span>
+              <span style={{ ...shine(200, 900, { letterSpacing: -12 }), transform: `rotate(-2deg) translateX(${shake - 8}px)` }}>po*ebana</span>
             </Center>
           </In>
           <In d={10}>
@@ -544,64 +546,115 @@ function S({ n }: { n: number }) {
         </>
       );
     case 15: {
-      // droga od dolu do gory, kropka (auto) jedzie w gore, przy rowerzyscie zjezdza w prawo
-      const y = k(f, 4, at(0.82), 1450, 760);
-      const swerve = interpolate(f, [at(0.82), at(0.92)], [0, 1], { ...clamp, easing: Easing.out(Easing.quad) });
-      const roadX = (yy: number) => 540 + Math.sin((1450 - yy) / 160) * 60;
+      // syn -> droga (zdjecie, jazda do przodu) -> auto -> rower wjezdza z prawej
+      const road = at(0.3);
+      const bike = at(0.68);
+      const drive = k(f, road, D, 1.0, 1.35);
       return (
         <>
-          <Sfx at={2} file="rev.mp3" v={0.3} len={at(0.82) - 2} />
-          <AbsoluteFill style={{ opacity: k(f, 0, 20, 0, 1) }}>
-            <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-              <path
-                d={Array.from({ length: 60 }, (_, i) => {
-                  const yy = 1500 - i * 22;
-                  return `${i ? "L" : "M"} ${roadX(yy)} ${yy}`;
-                }).join(" ")}
-                stroke="rgba(255,255,255,0.3)"
-                strokeWidth={4}
-                fill="none"
-              />
-              {f > at(0.6) ? <circle cx={roadX(700) - 12} cy={700} r={10} fill={SOFT} opacity={k(f, at(0.6), at(0.65), 0, 1)} /> : null}
-              <circle cx={roadX(y) + swerve * 170} cy={y - swerve * 30} r={14} fill="#fff" style={{ filter: "drop-shadow(0 0 16px #fff)" }} />
-            </svg>
+          <Sfx at={0} file="impact.mp3" v={0.3} />
+          <Sfx at={road} file="whoosh.mp3" v={0.45} />
+          <Sfx at={bike} file="whoosh.mp3" v={0.5} />
+          <Sfx at={bike + 6} file="ui-tick.mp3" v={0.5} />
+          {/* 1: syn i data */}
+          <AbsoluteFill style={{ opacity: k(f, road - 6, road + 4, 1, 0) }}>
+            <In d={0} dy={70} origin="540px 720px">
+              <Card src="jean-g1.jpg" w={460} h={654} x={540} y={720} gray />
+            </In>
+            <In d={6}>
+              <Center top={1130} gap={4}>
+                <span style={{ ...shine(150, 800), fontVariantNumeric: "tabular-nums" }}>11.08.1939</span>
+                <span style={soft(44)}>jean testuje wyścigówkę</span>
+              </Center>
+            </In>
           </AbsoluteFill>
-          <In d={6}>
-            <Center top={1200} gap={4}>
-              <span style={{ ...shine(170, 800), fontVariantNumeric: "tabular-nums" }}>11.08.1939</span>
+          {/* 2: droga, kamera jedzie do przodu */}
+          {f >= road - 4 ? (
+            <AbsoluteFill style={{ opacity: k(f, road - 4, road + 6, 0, 1) }}>
+              <AbsoluteFill style={{ transform: `scale(${drive})`, transformOrigin: "50% 42%" }}>
+                <Img src={img("road.jpg")} style={{ width: "100%", height: "100%", objectFit: "cover", filter: "grayscale(1) contrast(1.1) brightness(0.8)" }} />
+              </AbsoluteFill>
+              <AbsoluteFill style={{ background: `linear-gradient(180deg, rgba(11,13,16,0.7) 0%, rgba(11,13,16,0) 30%, rgba(11,13,16,0) 50%, rgba(11,13,16,0.95) 82%)` }} />
+              <div style={{ position: "absolute", right: 30, top: 1700 }}>
+                <span style={soft(20, { opacity: 0.6 })}>fot. droga: wikimedia commons, cc by-sa 4.0</span>
+              </div>
+            </AbsoluteFill>
+          ) : null}
+          <In d={road + 4} dy={260} scale={0.7} blur={10} origin="540px 1100px">
+            <div style={{ position: "absolute", inset: 0, transform: `translateX(${k(f, bike, D, 0, -60)}px)`, filter: "grayscale(0.85)" }}>
+              <Cut src="type57-png.png" w={820} y={980} glow={0.25} reflect={false} />
+            </div>
+          </In>
+          <In d={road + 10}>
+            <Center top={1410}>
+              <span style={white(50, 600)}>zamknięta droga pod fabryką</span>
             </Center>
           </In>
-          <In d={at(0.35)}>
-            <Center top={1400}>
-              <span style={soft(44)}>test na zamkniętej drodze pod fabryką</span>
-            </Center>
+          <In d={bike} dx={700} dy={0} scale={1} blur={24}>
+            <div style={{ position: "absolute", left: 470, top: 640, width: 580, transform: `rotate(${k(f, bike, bike + 20, 6, 0)}deg)` }}>
+              <div style={{ position: "absolute", inset: "-10%", background: "radial-gradient(ellipse at center, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 62%)", filter: "blur(20px)" }} />
+              <Img src={img("bike-nobg.png")} style={{ position: "relative", width: "100%", filter: "grayscale(1) contrast(1.2) drop-shadow(0 0 3px rgba(255,255,255,0.9)) drop-shadow(0 20px 40px rgba(0,0,0,0.7))" }} />
+            </div>
           </In>
-          <In d={at(0.65)}>
-            <Center top={1470}>
-              <span style={white(48, 600)}>pijany rowerzysta</span>
+          <In d={bike + 4} scale={1.2} dy={0}>
+            <Center top={1475}>
+              <span style={shine(80, 800)}>pijany rowerzysta</span>
             </Center>
           </In>
         </>
       );
     }
-    case 16:
+    case 16: {
+      // skret -> uderzenie (blysk, shake) -> czern -> rip
+      const hit = at(0.32);
+      const rip = at(0.52);
+      const swerve = interpolate(f, [0, hit], [0, 1], { ...clamp, easing: Easing.in(Easing.quad) });
+      const shake = f >= hit && f < hit + 14 ? Math.sin(f * 3.1) * (hit + 14 - f) * 2.2 : 0;
       return (
         <>
-          <Sfx at={at(0.4)} file="impact.mp3" v={0.7} />
-          <In d={0} dy={30} origin="540px 740px">
-            <div style={{ position: "absolute", inset: 0, opacity: k(f, at(0.4), D, 1, 0.5), filter: `grayscale(${k(f, 0, at(0.5), 0, 1)}) blur(${k(f, at(0.6), D, 0, 3)}px)` }}>
-              <Card src="jean-g1.jpg" w={460} h={654} x={540} y={740} />
+          <Sfx at={4} file="whoosh.mp3" v={0.5} />
+          <Sfx at={hit} file="impact.mp3" v={0.9} />
+          <Sfx at={rip} file="drone.mp3" v={0.4} />
+          <Sfx at={at(0.8)} file="thud.mp3" v={0.6} />
+          {/* droga i auto, ktore zjezdza z linii */}
+          <AbsoluteFill style={{ opacity: k(f, hit + 2, hit + 10, 1, 0), transform: `translate(${shake}px, ${shake * 0.6}px)` }}>
+            <AbsoluteFill style={{ transform: `scale(${1.35 + swerve * 0.15}) rotate(${swerve * -4}deg)`, transformOrigin: "50% 42%" }}>
+              <Img src={img("road.jpg")} style={{ width: "100%", height: "100%", objectFit: "cover", filter: `grayscale(1) contrast(1.1) brightness(0.8) blur(${swerve * 6}px)` }} />
+            </AbsoluteFill>
+            <AbsoluteFill style={{ background: `linear-gradient(180deg, rgba(11,13,16,0.7) 0%, rgba(11,13,16,0) 30%, rgba(11,13,16,0) 50%, rgba(11,13,16,0.95) 82%)` }} />
+            <div style={{ position: "absolute", inset: 0, transform: `translate(${-60 - swerve * 420}px, ${swerve * 120}px) rotate(${-swerve * 28}deg)`, transformOrigin: "540px 1050px", filter: "grayscale(0.85)" }}>
+              <Cut src="type57-png.png" w={820} y={980} glow={0.25} reflect={false} />
+            </div>
+            <div style={{ position: "absolute", left: 470 + swerve * 200, top: 640, width: 580, opacity: 1 - swerve * 0.7 }}>
+              <div style={{ position: "absolute", inset: "-10%", background: "radial-gradient(ellipse at center, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 62%)", filter: "blur(20px)" }} />
+              <Img src={img("bike-nobg.png")} style={{ position: "relative", width: "100%", filter: "grayscale(1) contrast(1.2) drop-shadow(0 0 3px rgba(255,255,255,0.9))" }} />
+            </div>
+            <Center top={1440}>
+              <Words text="traci panowanie" d={2} style={white(66, 600)} />
+            </Center>
+          </AbsoluteFill>
+          <AbsoluteFill style={{ background: "#fff", opacity: f >= hit ? k(f, hit, hit + 8, 0.85, 0) : 0 }} />
+          {/* rip */}
+          <In d={rip - 6} dy={40} origin="540px 700px">
+            <div style={{ position: "absolute", inset: 0, filter: `grayscale(1) brightness(${k(f, rip, D, 1, 0.7)})` }}>
+              <Card src="jean-g1.jpg" w={420} h={597} x={540} y={680} />
             </div>
           </In>
-          <AbsoluteFill style={{ background: "#fff", opacity: f >= at(0.4) ? k(f, at(0.4), at(0.4) + 6, 0.25, 0) : 0 }} />
-          <In d={at(0.72)} dy={0} scale={1.3} blur={20}>
-            <Center top={1110} gap={0}>
-              <span style={shine(220, 800)}>30 lat</span>
+          <In d={rip + 4} dy={0} scale={1.4} blur={26}>
+            <Center top={1000} gap={0}>
+              <span style={shine(220, 900, { letterSpacing: 10 })}>rip</span>
             </Center>
           </In>
-          <TallyA d={at(0.5)} brat="x" now="syn" at={at(0.75)} />
+          <In d={rip + 14}>
+            <Center top={1240} gap={6}>
+              <span style={white(54, 600)}>jean bugatti · 1909–1939</span>
+              <span style={soft(44)}>miał 30 lat</span>
+            </Center>
+          </In>
+          <TallyA d={at(0.7)} brat="x" now="syn" at={at(0.8)} top={1440} />
         </>
       );
+    }
     case 17:
       return (
         <>
@@ -627,6 +680,7 @@ function S({ n }: { n: number }) {
       return (
         <>
           <Sfx at={at(0.5)} file="whoosh.mp3" v={0.4} />
+          <Sfx at={at(0.55)} file="chime.mp3" v={0.35} />
           <Sfx at={at(0.75)} file="thud.mp3" v={0.7} />
           <Years from={1947} to={1963} d={at(0.4)} />
           <In d={0}>
@@ -638,10 +692,7 @@ function S({ n }: { n: number }) {
             </Center>
           </In>
           <In d={at(0.5)} scale={0.6} dy={0} blur={24}>
-            <Center top={640} gap={0}>
-              <span style={shine(140, 800, { letterSpacing: 6 })}>HISPANO</span>
-              <span style={shine(140, 800, { letterSpacing: 6 })}>SUIZA</span>
-            </Center>
+            <Img src={img("hispano-logo.png")} style={{ position: "absolute", width: 900, left: 90, top: 560, filter: "drop-shadow(0 0 30px rgba(255,255,255,0.25))" }} />
           </In>
           <TallyA d={at(0.3)} brat="x" syn="x" firma={2} now="firma" at={at(0.75)} />
         </>
@@ -739,7 +790,6 @@ function S({ n }: { n: number }) {
     case 22:
       return (
         <>
-          <Sfx at={at(0.08)} file="rev.mp3" v={0.45} />
           <Sfx at={at(0.42)} file="tick.mp3" v={0.35} />
           <Years from={1998} to={2005} d={4} />
           <In d={at(0.08)} dx={700} dy={0} scale={1} blur={24}>
@@ -767,14 +817,84 @@ function S({ n }: { n: number }) {
               </div>
             </div>
           </In>
-          <In d={at(0.72)}>
-            <Center top={1440}>
-              <span style={soft(36)}>według doniesień vw dopłacał miliony € do każdej sztuki</span>
+        </>
+      );
+    case 23: {
+      // stos kasy: banknoty spadaja jeden po drugim i ukladaja sie w stos
+      const N = 16;
+      const first = 6;
+      const every = Math.max(3, Math.floor((at(0.7) - first) / N));
+      const bills = Array.from({ length: N }, (_, i) => first + i * every);
+      return (
+        <>
+          {bills.map((x, i) => (
+            <Sfx key={i} at={x + 7} file={i % 4 === 3 ? "coin.mp3" : "ui-tick.mp3"} v={i % 4 === 3 ? 0.35 : 0.3} len={12} />
+          ))}
+          <Sfx at={at(0.78)} file="ching.mp3" v={0.5} />
+          <In d={0} dy={-40}>
+            <div style={{ position: "absolute", left: 40, top: 300, width: 460, opacity: 0.85 }}>
+              <Img src={img("veyron-nobg.png")} style={{ width: "100%", filter: "brightness(1.15)" }} />
+            </div>
+          </In>
+          <In d={2}>
+            <div style={{ position: "absolute", left: 540, top: 370 }}>
+              <span style={soft(40)}>vw do każdego</span>
+              <br />
+              <span style={white(56, 700)}>veyrona</span>
+            </div>
+          </In>
+          {bills.map((x, i) => {
+            const t = f - x;
+            if (t < 0) return null;
+            const s = spring({ frame: t, fps: FPS, config: { damping: 16, stiffness: 180, mass: 0.6 } });
+            const restY = 1080 - i * 26;
+            const y = interpolate(s, [0, 1], [restY - 700, restY]);
+            const rot = ((i * 37) % 11) - 5;
+            return (
+              <div
+                key={i}
+                style={{
+                  position: "absolute",
+                  left: 540 - 300 + ((i * 53) % 21) - 10,
+                  top: y,
+                  width: 600,
+                  height: 140,
+                  borderRadius: 18,
+                  transform: `rotate(${rot * (1 - s * 0.6)}deg)`,
+                  background: "linear-gradient(180deg, rgba(236,242,248,0.95) 0%, rgba(160,172,186,0.95) 100%)",
+                  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.9), inset 0 0 0 2px rgba(255,255,255,0.4), 0 18px 30px rgba(0,0,0,0.55)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  padding: "0 34px",
+                  opacity: interpolate(t, [0, 3], [0, 1], clamp),
+                }}
+              >
+                <span style={base(64, 800, { color: "#1b2027" })}>€</span>
+                <div style={{ width: 90, height: 90, borderRadius: 45, border: "3px solid rgba(27,32,39,0.35)" }} />
+                <span style={base(64, 800, { color: "#1b2027" })}>500</span>
+              </div>
+            );
+          })}
+          <In d={at(0.45)}>
+            <Center top={1300} gap={4}>
+              <span style={soft(40)}>według doniesień</span>
+            </Center>
+          </In>
+          <In d={at(0.6)} scale={1.3} dy={0}>
+            <Center top={1350} gap={4}>
+              <span style={shine(130, 800)}>−kilka mln €</span>
+            </Center>
+          </In>
+          <In d={at(0.75)}>
+            <Center top={1500} gap={4}>
+              <span style={white(50, 600)}>dopłaty do każdej sztuki</span>
             </Center>
           </In>
         </>
       );
-    case 23: {
+    }
+    case 24: {
       const p = k(f, at(0.5), at(0.85), 0, 0.98);
       return (
         <>
@@ -790,7 +910,7 @@ function S({ n }: { n: number }) {
           </In>
           <In d={at(0.45)} scale={0.8} dy={0} origin="540px 1180px">
             <div style={{ position: "absolute", left: 180, top: 820, transform: "scale(0.8)" }}>
-              <Gauge p={p} value={String(Math.round(p / 0.98 * 490))} unit="km/h" />
+              <Gauge p={p} value={String(Math.round((p / 0.98) * 490))} unit="km/h" />
             </div>
           </In>
           <In d={at(0.15)} style={{ opacity: k(f, at(0.62), at(0.7), 1, 0) }}>
@@ -808,7 +928,7 @@ function S({ n }: { n: number }) {
         </>
       );
     }
-    case 24:
+    case 25:
       return (
         <>
           <Sfx at={at(0.35)} file="whoosh.mp3" v={0.4} />
@@ -819,8 +939,11 @@ function S({ n }: { n: number }) {
               <Words text="kolejny przełom" d={2} style={white(70, 600)} />
             </Center>
           </In>
-          <In d={at(0.65)} dy={90} origin="540px 760px">
-            <Card src="mate-g1.jpg" w={640} h={640} x={540} y={760} />
+          <In d={at(0.35)} scale={0.8} dy={0} blur={20}>
+            <Img src={img("rimac-logo.png")} style={{ position: "absolute", width: 560, left: 260, top: 360, filter: "drop-shadow(0 0 24px rgba(255,255,255,0.3))" }} />
+          </In>
+          <In d={at(0.65)} dy={90} origin="540px 830px">
+            <Card src="mate-g1.jpg" w={540} h={540} x={540} y={830} />
           </In>
           <In d={at(0.35)} scale={1.15}>
             <Center top={1150} gap={4}>
@@ -834,11 +957,10 @@ function S({ n }: { n: number }) {
           </In>
         </>
       );
-    case 25: {
+    case 26: {
       const strike = k(f, at(0.17), at(0.23), 0, 1);
       return (
         <>
-          <Sfx at={at(0.25)} file="rev.mp3" v={0.45} />
           {[at(0.45), at(0.6), at(0.88)].map((x, i) => (
             <Sfx key={i} at={x} file="ui-tick.mp3" v={0.45} />
           ))}
@@ -886,7 +1008,7 @@ function S({ n }: { n: number }) {
         </>
       );
     }
-    case 26:
+    case 27:
       return (
         <>
           <Sfx at={at(0.62)} file="impact.mp3" v={0.8} />
