@@ -15,14 +15,14 @@ export const bimg = (f: string) => staticFile(`bmw/${f}`);
 
 /* ---------- warstwy ---------- */
 
-const fly = (o: number, dy = 48, blur = 16): CSSProperties => ({
+export const fly = (o: number, dy = 48, blur = 16): CSSProperties => ({
   opacity: Math.min(1, o * 1.4),
   transform: `translateY(${(1 - o) * dy}px) scale(${0.94 + 0.06 * o})`,
   filter: o < 1 ? `blur(${(1 - o) * blur}px)` : undefined,
 });
 
 /** Zdjecie na caly ekran (Ken Burns zamrozony), gora i dol sciemnione pod napisy. */
-function Full({ src, scale = 1.06, pos = "center", gray = false, dim = 0, blur = 0, x = 0 }: { src: string; scale?: number; pos?: string; gray?: boolean; dim?: number; blur?: number; x?: number }) {
+export function Full({ src, scale = 1.06, pos = "center", gray = false, dim = 0, blur = 0, x = 0 }: { src: string; scale?: number; pos?: string; gray?: boolean; dim?: number; blur?: number; x?: number }) {
   return (
     <AbsoluteFill>
       <Img
@@ -47,7 +47,7 @@ function Full({ src, scale = 1.06, pos = "center", gray = false, dim = 0, blur =
 }
 
 /** Wykonczenie: winieta + ziarno + delikatny blik. */
-function Finish({ grain = 0.09 }: { grain?: number }) {
+export function Finish({ grain = 0.09 }: { grain?: number }) {
   return (
     <>
       <AbsoluteFill style={{ background: "radial-gradient(ellipse 85% 70% at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.6) 100%)" }} />
@@ -65,7 +65,7 @@ function Finish({ grain = 0.09 }: { grain?: number }) {
 }
 
 /** Zdjecie w zaokraglonej ramce, obrot 3D. */
-function Card({ src, w, h, x, y, rot = 0, ry = 0, rx = 0, r = 44, gray = false, o = 1, blur = 0, pos = "center", caption }: {
+export function Card({ src, w, h, x, y, rot = 0, ry = 0, rx = 0, r = 44, gray = false, o = 1, blur = 0, pos = "center", caption }: {
   src: string; w: number; h: number; x: number; y: number; rot?: number; ry?: number; rx?: number; r?: number; gray?: boolean; o?: number; blur?: number; pos?: string; caption?: string;
 }) {
   return (
@@ -95,15 +95,15 @@ function Card({ src, w, h, x, y, rot = 0, ry = 0, rx = 0, r = 44, gray = false, 
   );
 }
 
-const Center = ({ top, children, gap = 10, style }: { top: number; children: ReactNode; gap?: number; style?: CSSProperties }) => (
+export const Center = ({ top, children, gap = 10, style }: { top: number; children: ReactNode; gap?: number; style?: CSSProperties }) => (
   <div style={{ position: "absolute", top, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", gap, ...style }}>{children}</div>
 );
-const Left = ({ top, children, gap = 8, x = 90 }: { top: number; children: ReactNode; gap?: number; x?: number }) => (
+export const Left = ({ top, children, gap = 8, x = 90 }: { top: number; children: ReactNode; gap?: number; x?: number }) => (
   <div style={{ position: "absolute", top, left: x, right: 60, display: "flex", flexDirection: "column", alignItems: "flex-start", gap }}>{children}</div>
 );
 
 /** Pasek lat 1916 -> 1961: postep + rok, ktory przewija sie jak licznik (poprzedni rok rozmyty). */
-function Timeline({ year, prev, p }: { year: number; prev?: number; p: number }) {
+export function Timeline({ year, prev, p }: { year: number; prev?: number; p: number }) {
   const W = 760;
   const marks = [1916, 1918, 1923, 1928, 1945, 1959, 1961];
   const pos = (y: number) => ((y - 1916) / 45) * W;
@@ -127,7 +127,7 @@ function Timeline({ year, prev, p }: { year: number; prev?: number; p: number })
 }
 
 /** Licznik "pod sciana": trzy kreski, zapalaja sie na czerwono. */
-function Wall({ n, now = false, top = 1500 }: { n: number; now?: boolean; top?: number }) {
+export function Wall({ n, now = false, top = 1500 }: { n: number; now?: boolean; top?: number }) {
   return (
     <div style={{ position: "absolute", top, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 26, padding: "20px 38px", borderRadius: 40, background: "rgba(255,255,255,0.06)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.18), inset 0 0 0 1px rgba(255,255,255,0.08)", transform: now ? "scale(1.08)" : undefined }}>
@@ -147,7 +147,7 @@ function Wall({ n, now = false, top = 1500 }: { n: number; now?: boolean; top?: 
 }
 
 /** Smiglo (linia), `spin` = rozmycie ruchu, `morph` 0..1 = smiglo zamienia sie w kolo. */
-function Propeller({ size = 700, spin = 0, morph = 0, o = 1 }: { size?: number; spin?: number; morph?: number; o?: number }) {
+export function Propeller({ size = 700, spin = 0, morph = 0, o = 1 }: { size?: number; spin?: number; morph?: number; o?: number }) {
   const c = size / 2;
   const blade = (a: number) => (
     <path
@@ -177,7 +177,7 @@ function Propeller({ size = 700, spin = 0, morph = 0, o = 1 }: { size?: number; 
 }
 
 /** Wysokosciomierz: pionowa skala 0-10 000 m, znacznik na wartosci. */
-function Altimeter({ v, top = 380, h = 1000, x = 820 }: { v: number; top?: number; h?: number; x?: number }) {
+export function Altimeter({ v, top = 380, h = 1000, x = 820 }: { v: number; top?: number; h?: number; x?: number }) {
   const ticks = [];
   for (let m = 0; m <= 10000; m += 500) {
     const y = top + h - (m / 10000) * h;
@@ -201,7 +201,7 @@ function Altimeter({ v, top = 380, h = 1000, x = 820 }: { v: number; top?: numbe
 }
 
 /** Wycinek gazety z naglowkiem. */
-function Paper({ head, sub, date, x, y, w = 760, rot = -3, o = 1 }: { head: string; sub: string; date: string; x: number; y: number; w?: number; rot?: number; o?: number }) {
+export function Paper({ head, sub, date, x, y, w = 760, rot = -3, o = 1 }: { head: string; sub: string; date: string; x: number; y: number; w?: number; rot?: number; o?: number }) {
   const serif = '"DejaVu Serif", Georgia, serif';
   return (
     <div style={{ position: "absolute", left: x - w / 2, top: y, width: w, padding: "34px 40px 40px", background: "linear-gradient(180deg,#ebe4d4,#d8cfba)", borderRadius: 8, transform: `rotate(${rot}deg)`, opacity: o, boxShadow: "0 50px 100px rgba(0,0,0,0.7)", filter: "sepia(0.15)" }}>
@@ -222,7 +222,7 @@ function Paper({ head, sub, date, x, y, w = 760, rot = -3, o = 1 }: { head: stri
 }
 
 /** Czerwona pieczatka. */
-function Stamp({ text, x, y, rot = -12, scale = 1, o = 1 }: { text: string; x: number; y: number; rot?: number; scale?: number; o?: number }) {
+export function Stamp({ text, x, y, rot = -12, scale = 1, o = 1 }: { text: string; x: number; y: number; rot?: number; scale?: number; o?: number }) {
   return (
     <div style={{ position: "absolute", left: x, top: y, transform: `translate(-50%,-50%) rotate(${rot}deg) scale(${scale})`, opacity: o, padding: "14px 44px", border: `10px solid ${RED}`, borderRadius: 22, boxShadow: `0 0 40px rgba(255,90,74,0.35), inset 0 0 30px rgba(255,90,74,0.25)` }}>
       <span style={base(150, 900, { color: RED, letterSpacing: 6, textShadow: `0 0 24px rgba(255,90,74,0.5)` })}>{text}</span>
@@ -231,7 +231,7 @@ function Stamp({ text, x, y, rot = -12, scale = 1, o = 1 }: { text: string; x: n
 }
 
 /** Tasma filmowa z klatkami-zdjeciami. */
-function Film({ srcs, y, shift = 0, rot = -6, h = 330 }: { srcs: string[]; y: number; shift?: number; rot?: number; h?: number }) {
+export function Film({ srcs, y, shift = 0, rot = -6, h = 330 }: { srcs: string[]; y: number; shift?: number; rot?: number; h?: number }) {
   const fw = h * 1.45;
   return (
     <div style={{ position: "absolute", left: -200 + shift, top: y, transform: `rotate(${rot}deg)`, display: "flex", flexDirection: "column", background: "#050608", padding: "34px 0", boxShadow: "0 40px 90px rgba(0,0,0,0.7)" }}>
@@ -254,7 +254,7 @@ function Film({ srcs, y, shift = 0, rot = -6, h = 330 }: { srcs: string[]; y: nu
 }
 
 /** Pinezka z etykieta (opis elementu na zdjeciu). */
-function Pin({ x, y, label, side = "right", len = 90 }: { x: number; y: number; label: string; side?: "left" | "right"; len?: number }) {
+export function Pin({ x, y, label, side = "right", len = 90 }: { x: number; y: number; label: string; side?: "left" | "right"; len?: number }) {
   return (
     <div style={{ position: "absolute", left: x, top: y, display: "flex", alignItems: "center", gap: 12, transform: side === "left" ? "translateX(-100%)" : undefined, flexDirection: side === "left" ? "row-reverse" : "row" }}>
       <div style={{ width: 22, height: 22, borderRadius: 11, background: WHITE, boxShadow: "0 0 0 8px rgba(255,255,255,0.18), 0 0 20px #fff" }} />
@@ -267,7 +267,7 @@ function Pin({ x, y, label, side = "right", len = 90 }: { x: number; y: number; 
 }
 
 /** Szklane "chipy" ze specyfikacja. */
-function Chips({ items, top, x }: { items: [string, string][]; top: number; x?: number }) {
+export function Chips({ items, top, x }: { items: [string, string][]; top: number; x?: number }) {
   return (
     <div style={{ position: "absolute", top, left: x ?? 0, right: x === undefined ? 0 : undefined, display: "flex", justifyContent: "center", gap: 18 }}>
       {items.map(([a, b]) => (
@@ -281,7 +281,7 @@ function Chips({ items, top, x }: { items: [string, string][]; top: number; x?: 
 }
 
 /** Napis odkrywajacy zdjecie przez litery. */
-function MaskText({ text, src, size, pos = "center" }: { text: string; src: string; size: number; pos?: string }) {
+export function MaskText({ text, src, size, pos = "center" }: { text: string; src: string; size: number; pos?: string }) {
   return (
     <span
       style={base(size, 900, {
@@ -302,7 +302,7 @@ function MaskText({ text, src, size, pos = "center" }: { text: string; src: stri
 }
 
 /** Pozioma os z trzema "upadkami" (1918, 1945, 1959) i odbiciem w 1961. */
-function Crashes({ p = 1, top = 700 }: { p?: number; top?: number }) {
+export function Crashes({ p = 1, top = 700 }: { p?: number; top?: number }) {
   const W = 900;
   const pts: [number, number, string][] = [
     [0, 0, "1916"],
@@ -326,7 +326,7 @@ function Crashes({ p = 1, top = 700 }: { p?: number; top?: number }) {
           </linearGradient>
         </defs>
         <line x1={0} y1={0} x2={W} y2={0} stroke="rgba(255,255,255,0.12)" strokeWidth={2} strokeDasharray="8 12" />
-        <path d={d} fill="none" stroke="url(#cg)" strokeWidth={8} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={3000} strokeDashoffset={3000 * (1 - p)} style={{ filter: "drop-shadow(0 0 16px rgba(255,255,255,0.4))" }} />
+        <path d={d} fill="none" stroke="url(#cg)" strokeWidth={8} strokeLinejoin="round" strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - p} style={{ filter: "drop-shadow(0 0 16px rgba(255,255,255,0.4))" }} />
         {pts.filter((q) => q[2]).map(([x, y, l]) => {
           const crash = ["1918", "1945", "1959"].includes(l);
           return (
@@ -344,7 +344,7 @@ function Crashes({ p = 1, top = 700 }: { p?: number; top?: number }) {
 }
 
 /** "vs" - dwie karty naprzeciw siebie. */
-function Versus({ left, right, push = 0 }: { left: ReactNode; right: ReactNode; push?: number }) {
+export function Versus({ left, right, push = 0 }: { left: ReactNode; right: ReactNode; push?: number }) {
   return (
     <>
       <div style={{ position: "absolute", left: 60 - push * 500, top: 640, width: 440, height: 520, opacity: 1 - push * 0.7, filter: push ? `blur(${push * 14}px)` : undefined, transform: `rotate(${-4 - push * 14}deg)` }}>{left}</div>
@@ -355,7 +355,7 @@ function Versus({ left, right, push = 0 }: { left: ReactNode; right: ReactNode; 
     </>
   );
 }
-const Brand = ({ name, sub, src }: { name: string; sub: string; src?: string }) => (
+export const Brand = ({ name, sub, src }: { name: string; sub: string; src?: string }) => (
   <div style={{ width: "100%", height: "100%", borderRadius: 44, overflow: "hidden", position: "relative", background: "linear-gradient(180deg,#1a1e24,#0e1014)", boxShadow: "0 0 0 1.5px rgba(255,255,255,0.18), 0 50px 100px rgba(0,0,0,0.65)" }}>
     {src ? <Img src={bimg(src)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: 0.55, filter: "grayscale(0.6)" }} /> : null}
     <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: 34, background: "linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,0.85))" }}>
@@ -366,7 +366,7 @@ const Brand = ({ name, sub, src }: { name: string; sub: string; src?: string }) 
 );
 
 /** Linie predkosci (ruch kamery w bok). */
-const Speed = ({ o = 0.5 }: { o?: number }) => (
+export const Speed = ({ o = 0.5 }: { o?: number }) => (
   <AbsoluteFill style={{ opacity: o }}>
     {Array.from({ length: 22 }, (_, i) => (
       <div key={i} style={{ position: "absolute", left: (i * 397) % 1080 - 200, top: 300 + ((i * 173) % 1300), width: 300 + ((i * 91) % 400), height: 2 + (i % 3), borderRadius: 2, background: "linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.7), rgba(255,255,255,0))" }} />
