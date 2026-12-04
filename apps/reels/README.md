@@ -50,3 +50,29 @@ cd apps/reels && npx remotion render src/index.ts BrandReel out/brand-reel.mp4 -
 
 Bez `voice` gra tylko zastepczy podklad (`public/bed.mp3`, syntetyczny). Liczby w scenie 3 to `SAMPLE_DEAL`
 (opisane na ekranie jako "przyklad"). Geist: plik z pakietu `geist` (SIL OFL) w `public/fonts`.
+
+## Podglądy rolki Bugatti (stille)
+
+Statyczne klatki kluczowe (bez animacji) rolki „bugatti chiron: 9 minut do pustego baku": `src/compositions/BugattiStills`, opisy ruchu i źródła liczb w `stills/bugatti/opisy-scen.md`.
+
+```bash
+# zdjecie auta (od uzytkownika, prawa nieznane) NIE jest w repo: public/stills/ jest w .gitignore
+curl -o /tmp/car.webp "https://file.aiquickdraw.com/imgcompressed/img/compressed_16a75d24f420b93e42d98beeaa1a8fcd.webp"
+python3 -c "from PIL import Image; Image.open('/tmp/car.webp').save('public/stills/bugatti.png')"
+REMOTION_BROWSER=/sciezka/do/chrome-headless-shell npx tsx scripts/render-bugatti-stills.ts   # -> stills/bugatti/*.png
+```
+
+## BugattiReel (rolka C, ~29 s)
+
+Animacja ze stilli powyzej: jedna ciagla os czasu, pierscien paliwa przechodzi ze sceny 1 do 2 i zapada sie w punkt,
+z ktorego rozkwita predkosciomierz. Czasy, lektor i efekty: `src/compositions/BugattiReel/script.ts`.
+
+```bash
+npx tsx scripts/bugatti-audio.ts --list-voices          # wybierz glos
+npx tsx scripts/bugatti-audio.ts --voice <id>           # lektor + efekty + podklad -> public/bugatti/
+npx remotion render src/index.ts BugattiReel out/bugatti.mp4 --props='{"audio":true,"endCard":false}'
+```
+
+W srodowisku z proxy dodaj `NODE_USE_ENV_PROXY=1` (Node fetch inaczej nie przechodzi przez proxy i dostaje 401). Plan darmowy: tylko glosy `premade` (glosy z biblioteki, w tym polskie, dostaja 402), format mp3_44100_128. Po renderze polecany mastering: `ffmpeg -i in.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11 -c:a aac -b:a 192k out.mp4`.
+
+`endCard: true` dokleja outro z iPhonem (OutroReel, +6,7 s, lektor "sprawdz bugatti na autopoleasingu"). Zdjecie auta: patrz wyzej (`public/stills/bugatti.png`).
