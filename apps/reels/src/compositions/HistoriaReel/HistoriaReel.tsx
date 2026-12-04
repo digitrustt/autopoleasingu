@@ -148,7 +148,7 @@ const PUNCH: Record<number, number[]> = {
   20: [0.15, 0.25, 0.35, 0.5, 0.72],
   22: [0.22, 0.4, 0.5],
   24: [0.45, 0.7],
-  26: [0.2, 0.36, 0.56, 0.66, 0.86],
+  26: [0.2, 0.36, 0.56, 0.66, 0.86], // w krotkiej wersji fazy sa w 0.24/0.38/0.55/0.68/0.82 (patrz case 26)
 };
 
 /* ---------- sceny ---------- */
@@ -1033,7 +1033,7 @@ function S({ n }: { n: number }) {
     case 26: {
       // szybkie fazy co ~2 s: elektryk? -> tourbillon -> v16 -> 1800 km -> zegary -> 4 mln
       const strike = k(f, at(0.13), at(0.18), 0, 1);
-      const ph = [0, at(0.2), at(0.36), at(0.56), at(0.66), at(0.86), D + 20];
+      const ph = short ? [0, at(0.24), at(0.38), at(0.55), at(0.68), at(0.82), D + 20] : [0, at(0.2), at(0.36), at(0.56), at(0.66), at(0.86), D + 20];
       const big = (t: string, d: number, sub?: string) => (
         <>
           <In d={d} scale={1.5} dy={0} blur={26}>
@@ -1202,10 +1202,11 @@ export function SceneWrap({ n, audio, D = DUR[n - 1], short = false, id = "" }: 
   const style: CSSProperties = leaving
     ? { opacity: interpolate(t, [0, OVERLAP], [1, 0], clamp), transform: `translateY(${-t * 6}px)`, filter: `blur(${t * 2}px)` }
     : {};
-  const P = short ? [0, ...(PUNCH[n] ?? []).filter((x) => x > 0), ...(n === 2 ? [0.38, 0.67] : [])] : PUNCH[n] ?? [];
+  // krotka wersja: delikatne uderzenie na wejsciu kazdej sceny, mocne tylko przy fazach Tourbillona
+  const P = short ? [0, ...(n === 26 ? (PUNCH[26] ?? []) : [])] : PUNCH[n] ?? [];
   const punch = P.reduce((acc, p) => {
     const t = f - Math.round(D * p);
-    return t < 0 ? acc : acc + 0.07 * Math.exp(-t / 5);
+    return t < 0 ? acc : acc + (short && p === 0 ? 0.03 : 0.07) * Math.exp(-t / 5);
   }, 0);
   const flash = P.reduce((acc, p) => {
     const t = f - Math.round(D * p);

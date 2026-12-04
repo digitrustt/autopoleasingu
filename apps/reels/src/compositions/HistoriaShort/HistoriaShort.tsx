@@ -6,15 +6,15 @@ import durations from "./durations.json";
 import { SHORT } from "./script";
 
 /*
- * Krotka wersja "historia bugatti" (~50 s): sceny z HistoriaReel (ten sam montaz, czasy wewnatrz
+ * Krotka wersja "historia bugatti" (~75 s): sceny z HistoriaReel (ten sam montaz, czasy wewnatrz
  * scen sa ulamkami dlugosci, wiec same sie sciskaja), nowy lektor, minimalne dlugosci dla
  * scen z jednym slowem, na koncu petla do kadru z klatki 0. Bez outro z iPhonem: maly znak w rogu.
  */
 export { FPS };
 const VO_AT = 2;
 const PAD = 5;
-const MIN: Record<string, number> = { veyron: 40, chiron: 42, tourbillon: 30, lemans: 40, atlantic: 42, royale: 66, vw: 48 };
-const EXTRA: Record<string, number> = { crash: 30, end: 22, test: 8 };
+const MIN: Record<string, number> = { lemans: 50, atlantic: 52, royale: 72, vw: 72, ettore47: 60, eb110: 60, hispano: 62 };
+const EXTRA: Record<string, number> = { crash: 30, end: 22, test: 8, tourbillon: 12, kasa: 10 };
 const LOOP = 14; // powrot do kadru z klatki 0
 
 export const SDUR = (durations as number[]).map((s, i) => {

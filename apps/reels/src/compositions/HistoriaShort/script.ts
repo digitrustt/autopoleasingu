@@ -1,5 +1,5 @@
 /**
- * Krotka wersja "historia bugatti" (~60 s): ten sam montaz co HistoriaReel (sceny po numerach),
+ * Krotka wersja "historia bugatti" (~70 s): ten sam montaz co HistoriaReel (sceny po numerach),
  * nowy, szybki lektor. scene = numer sceny z HistoriaReel, 101 = hook z Tourbillonem (tez petla na koncu).
  * Bez przeklenstw i bez slow o samobojstwie (zasiegi na TikToku).
  * Audio: public/historia-short/vo-ID.mp3 (scripts/historia-short-audio.ts), dlugosci -> durations.json.
@@ -25,9 +25,11 @@ export const SHORT: ShortScene[] = [
   { id: "ettore47", scene: 17, vo: "Ettore umiera w czterdziestym siódmym." },
   { id: "hispano", scene: 18, vo: "Firma pada w sześćdziesiątym trzecim," },
   { id: "eb110", scene: 20, vo: "i znowu w dziewięćdziesiątym piątym." },
-  { id: "vw", scene: 21, vo: "Ratuje ją dopiero Volkswagen." },
-  { id: "veyron", scene: 22, vo: "Wejron." }, // wszystkie trzy nagrane jednym zdaniem "[excited] Wejron. Czejron. Turbijon." i pociete po cisze (pojedyncze slowa v3 przekreca),
-  { id: "chiron", scene: 24, vo: "Czejron." },
-  { id: "tourbillon", scene: 101, vo: "Turbijon." },
+  { id: "vw", scene: 21, vo: "W dziewięćdziesiątym ósmym markę kupuje Volkswagen." },
+  { id: "veyron", scene: 22, vo: "I robi Wejrona. Ponad tysiąc koni i ponad czterysta na godzinę." },
+  { id: "kasa", scene: 23, vo: "Według doniesień koncern dopłacał do każdej sztuki miliony euro." },
+  { id: "chiron", scene: 24, vo: "Potem Czejron. Jego prototyp jako pierwsze auto łamie trzysta mil na godzinę." },
+  { id: "rimac", scene: 25, vo: "W dwa tysiące dwudziestym pierwszym stery przejmuje Mate Rimac." },
+  { id: "tourbillon", scene: 26, vo: "Wszyscy bali się cichego elektryka. A dostali Turbijona: wolnossące fau szesnaście, tysiąc osiemset koni, analogowe zegary i prawie cztery miliony euro." },
   { id: "end", scene: 27, vo: "Marka przetrwała. Rodzina nie." },
 ];
