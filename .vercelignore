@@ -3,3 +3,4 @@
 # i polaczenia z baza w czasie budowania.
 apps/worker
 scripts/certs
+apps/reels
