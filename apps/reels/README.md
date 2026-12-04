@@ -76,3 +76,15 @@ npx remotion render src/index.ts BugattiReel out/bugatti.mp4 --props='{"audio":t
 W srodowisku z proxy dodaj `NODE_USE_ENV_PROXY=1` (Node fetch inaczej nie przechodzi przez proxy i dostaje 401). Plan darmowy: tylko glosy `premade` (glosy z biblioteki, w tym polskie, dostaja 402), format mp3_44100_128. Po renderze polecany mastering: `ffmpeg -i in.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11 -c:a aac -b:a 192k out.mp4`.
 
 `endCard: true` dokleja outro z iPhonem (OutroReel, +6,7 s, lektor "sprawdz bugatti na autopoleasingu"). Zdjecie auta: patrz wyzej (`public/stills/bugatti.png`).
+
+## HistoriaReel ("pojebana historia bugatti", ~3:00)
+
+26 scen + outro z iPhonem. Stille do akceptacji: `HistoriaStill` (`scripts/render-historia-stills.ts`), animacja: `src/compositions/HistoriaReel`.
+Zdjecia od uzytkownika (prawa niepewne) NIE sa w repo: wrzuc je do `public/historia/` (nazwy plikow w `HistoriaStills.tsx`).
+
+```bash
+NODE_USE_ENV_PROXY=1 npx tsx scripts/historia-audio.ts          # lektor (Liam, eleven_v3) -> public/historia-audio/raw, dlugosci -> durations.json
+# przyspieszenie 1,2x i ciecie cisz: ffmpeg ... -af "silenceremove...,atempo=1.2" (patrz opis PR), potem --measure
+npx remotion render src/index.ts HistoriaReel out/historia.mp4 --props='{"audio":true}' --concurrency=4
+ffmpeg -i out/historia.mp4 -c:v libx264 -crf 20 -af loudnorm=I=-14:TP=-1.5:LRA=11 -c:a aac -b:a 192k final.mp4
+```

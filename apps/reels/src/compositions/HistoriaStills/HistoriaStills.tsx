@@ -10,13 +10,13 @@ import { INK, SHINE, SOFT, WHITE, base, shine, soft, white } from "../BugattiSti
  * Zdjecia: public/historia/ (od uzytkownika, prawa niepewne) - poza repo, patrz .gitignore.
  */
 
-const img = (f: string) => staticFile(`historia/${f}`);
-const RED = "#ff5a4a";
+export const img = (f: string) => staticFile(`historia/${f}`);
+export const RED = "#ff5a4a";
 
 /* ---------- warstwy wspolne ---------- */
 
 /** Maly szklany pasek lat u gory, rok przewija sie jak licznik. */
-function YearBar({ year, prev }: { year: string; prev?: string }) {
+export function YearBar({ year, prev }: { year: string; prev?: string }) {
   return (
     <div style={{ position: "absolute", top: 250, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
       <div
@@ -40,9 +40,9 @@ function YearBar({ year, prev }: { year: string; prev?: string }) {
   );
 }
 
-type Mark = "" | "x" | "x-now";
+export type Mark = "" | "x" | "x-now";
 /** Licznik tragedii: brat / syn / firma n/3. "x-now" = przekreslenie w trakcie (czerwona linia). */
-function Tally({ brat = "", syn = "", firma = 0, firmaNow = false, top = 1500 }: { brat?: Mark; syn?: Mark; firma?: number; firmaNow?: boolean; top?: number }) {
+export function Tally({ brat = "", syn = "", firma = 0, firmaNow = false, top = 1500, p = 0.85 }: { brat?: Mark; syn?: Mark; firma?: number; firmaNow?: boolean; top?: number; p?: number }) {
   const item = (label: string, m: Mark) => (
     <div style={{ position: "relative", padding: "0 8px" }}>
       <span style={white(46, 600, { color: m ? "#6b7280" : WHITE })}>{label}</span>
@@ -51,7 +51,9 @@ function Tally({ brat = "", syn = "", firma = 0, firmaNow = false, top = 1500 }:
           style={{
             position: "absolute",
             left: -6,
-            right: m === "x-now" ? 30 : -6,
+            right: -6,
+            transform: `scaleX(${m === "x-now" ? p : 1})`,
+            transformOrigin: "left center",
             top: "52%",
             height: 6,
             borderRadius: 3,
@@ -90,7 +92,7 @@ function Tally({ brat = "", syn = "", firma = 0, firmaNow = false, top = 1500 }:
 }
 
 /** Zdjecie na caly ekran: Ken Burns (tu skala zamrozona), dol i gora sciemnione pod napisy. */
-function Full({ src, scale = 1.04, pos = "center", gray = false, dim = 0 }: { src: string; scale?: number; pos?: string; gray?: boolean; dim?: number }) {
+export function Full({ src, scale = 1.04, pos = "center", gray = false, dim = 0 }: { src: string; scale?: number; pos?: string; gray?: boolean; dim?: number }) {
   return (
     <AbsoluteFill>
       <Img
@@ -108,7 +110,7 @@ function Full({ src, scale = 1.04, pos = "center", gray = false, dim = 0 }: { sr
 }
 
 /** Zdjecie w zaokraglonej ramce, lekki obrot 3D. */
-function Card({ src, w, h, x, y, rot = 0, ry = 0, r = 48, gray = false, o = 1, blur = 0, pos = "center", z = 0 }: {
+export function Card({ src, w, h, x, y, rot = 0, ry = 0, r = 48, gray = false, o = 1, blur = 0, pos = "center", z = 0 }: {
   src: string; w: number; h: number; x: number; y: number; rot?: number; ry?: number; r?: number; gray?: boolean; o?: number; blur?: number; pos?: string; z?: number;
 }) {
   return (
@@ -135,7 +137,7 @@ function Card({ src, w, h, x, y, rot = 0, ry = 0, r = 48, gray = false, o = 1, b
 }
 
 /** Auto bez tla: poswiata z tylu, odbicie na "podlodze". */
-function Cut({ src, w, x = 540, y, glow = 0.35, reflect = true, rot = 0 }: { src: string; w: number; x?: number; y: number; glow?: number; reflect?: boolean; rot?: number }) {
+export function Cut({ src, w, x = 540, y, glow = 0.35, reflect = true, rot = 0 }: { src: string; w: number; x?: number; y: number; glow?: number; reflect?: boolean; rot?: number }) {
   return (
     <div style={{ position: "absolute", left: x - w / 2, top: y, width: w, transform: `rotate(${rot}deg)` }}>
       <div
@@ -168,7 +170,7 @@ function Cut({ src, w, x = 540, y, glow = 0.35, reflect = true, rot = 0 }: { src
   );
 }
 
-const Center = ({ top, children, gap = 10 }: { top: number; children: ReactNode; gap?: number }) => (
+export const Center = ({ top, children, gap = 10 }: { top: number; children: ReactNode; gap?: number }) => (
   <div style={{ position: "absolute", top, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", gap }}>{children}</div>
 );
 
@@ -176,7 +178,7 @@ const Center = ({ top, children, gap = 10 }: { top: number; children: ReactNode;
 const flying = (o: number, dy = 40): CSSProperties => ({ opacity: o, transform: `translateY(${(1 - o) * dy}px) scale(${0.94 + 0.06 * o})`, filter: `blur(${(1 - o) * 16}px)` });
 
 /** Napis odkrywajacy zdjecie przez litery (maska). */
-function MaskText({ text, src, size }: { text: string; src: string; size: number }) {
+export function MaskText({ text, src, size }: { text: string; src: string; size: number }) {
   return (
     <span
       style={base(size, 900, {
@@ -196,7 +198,7 @@ function MaskText({ text, src, size }: { text: string; src: string; size: number
   );
 }
 
-function Label({ children, x, y, align = "left" }: { children: ReactNode; x: number; y: number; align?: "left" | "right" }) {
+export function Label({ children, x, y, align = "left" }: { children: ReactNode; x: number; y: number; align?: "left" | "right" }) {
   return (
     <div style={{ position: "absolute", top: y, [align]: x, display: "flex", alignItems: "center", gap: 14, flexDirection: align === "left" ? "row" : "row-reverse" } as CSSProperties}>
       <div style={{ width: 14, height: 14, borderRadius: 7, background: WHITE, boxShadow: "0 0 12px #fff" }} />
@@ -207,7 +209,7 @@ function Label({ children, x, y, align = "left" }: { children: ReactNode; x: num
 }
 
 /** Pierscien z cyframi licznika (powtorka z rolki chiron), uzyty przy predkosci. */
-function Gauge({ p, value, unit }: { p: number; value: string; unit: string }) {
+export function Gauge({ p, value, unit }: { p: number; value: string; unit: string }) {
   const size = 720;
   const r = 300;
   const a0 = 135;
@@ -237,7 +239,7 @@ function Gauge({ p, value, unit }: { p: number; value: string; unit: string }) {
 }
 
 /** Ikona "tick" przy kartach: kazde zdjecie = jeden dzwiek. */
-const Ticks = ({ n, y }: { n: number; y: number }) => (
+export const Ticks = ({ n, y }: { n: number; y: number }) => (
   <div style={{ position: "absolute", top: y, left: 0, right: 0, display: "flex", justifyContent: "center", gap: 18 }}>
     {Array.from({ length: n }, (_, i) => (
       <div key={i} style={{ width: 14, height: 14, borderRadius: 7, background: i < n - 1 ? WHITE : "rgba(255,255,255,0.3)" }} />
