@@ -13,6 +13,7 @@ import { BugattiReel, totalFrames as bugattiFrames, FPS as BFPS } from "./compos
 import { OutroReel, FPS as OFPS, TOTAL as OTOTAL } from "./compositions/OutroReel/OutroReel";
 import { HistoriaStill } from "./compositions/HistoriaStills/HistoriaStills";
 import { HistoriaReel, TOTAL as HTOTAL, FPS as HFPS } from "./compositions/HistoriaReel/HistoriaReel";
+import { HistoriaShort, STOTAL as SHTOTAL } from "./compositions/HistoriaShort/HistoriaShort";
 import { SAMPLE_DEAL } from "./data/deal";
 
 /*
@@ -55,6 +56,7 @@ export function Root() {
     />
     <Composition id="OutroReel" component={OutroReel} width={1080} height={1920} fps={OFPS} durationInFrames={OTOTAL} defaultProps={{ audio: false }} />
     <Composition id="HistoriaReel" component={HistoriaReel} width={1080} height={1920} fps={HFPS} durationInFrames={HTOTAL} defaultProps={{ audio: false }} />
+    <Composition id="HistoriaShort" component={HistoriaShort} width={1080} height={1920} fps={30} durationInFrames={SHTOTAL} defaultProps={{ audio: false }} />
     <Composition id="HistoriaStill" component={HistoriaStill} width={1080} height={1920} fps={30} durationInFrames={1} defaultProps={{ scene: 1 }} />
     </>
   );

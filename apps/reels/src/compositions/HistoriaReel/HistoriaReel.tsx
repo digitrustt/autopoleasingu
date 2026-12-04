@@ -32,7 +32,7 @@ export const TOTAL = BODY + OUTRO_FRAMES;
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const ease = Easing.bezier(0.22, 1, 0.36, 1);
 
-const Ctx = createContext({ f: 0, D: 1, audio: false });
+const Ctx = createContext({ f: 0, D: 1, audio: false, short: false, id: "" });
 const useT = () => useContext(Ctx);
 /** interpolacja z ease-out, przyciete do zakresu */
 const k = (f: number, a: number, b: number, from: number, to: number) => interpolate(f, [a, b], [from, to], { ...clamp, easing: ease });
@@ -136,7 +136,7 @@ function KB({ src, from = 1, to = 1.1, pos, gray, dim, d = 0 }: { src: string; f
 function Phase({ a, b, children }: { a: number; b: number; children: ReactNode }) {
   const { f } = useT();
   if (f < a || f > b + 4) return null;
-  const o = Math.min(interpolate(f, [a, a + 3], [0, 1], clamp), interpolate(f, [b, b + 4], [1, 0], clamp));
+  const o = Math.min(a === 0 ? 1 : interpolate(f, [a, a + 3], [0, 1], clamp), interpolate(f, [b, b + 4], [1, 0], clamp));
   return <AbsoluteFill style={{ opacity: o, filter: f > b ? `blur(${(f - b) * 3}px)` : undefined }}>{children}</AbsoluteFill>;
 }
 
@@ -154,7 +154,7 @@ const PUNCH: Record<number, number[]> = {
 /* ---------- sceny ---------- */
 
 function S({ n }: { n: number }) {
-  const { f, D } = useT();
+  const { f, D, short, id } = useT();
   const at = (x: number) => Math.round(D * x);
   switch (n) {
     case 1: {
@@ -180,7 +180,7 @@ function S({ n }: { n: number }) {
       );
     }
     case 2: {
-      const c = [6, 38, 70];
+      const c = short ? [4, at(0.38), at(0.67)] : [6, 38, 70];
       return (
         <>
           {c.map((x, i) => (
@@ -189,7 +189,7 @@ function S({ n }: { n: number }) {
           <Sfx at={at(0.6)} file="whoosh.mp3" v={0.3} />
           <In dy={-30}>
             <Center top={330}>
-              <span style={white(64, 600)}>pojebana historia bugatti</span>
+              <span style={white(64, 600)}>{short ? "historia bugatti" : "pojebana historia bugatti"}</span>
             </Center>
           </In>
           <In d={c[0]} dy={80} origin="220px 760px">
@@ -212,6 +212,7 @@ function S({ n }: { n: number }) {
               ))}
             </div>
           </In>
+          {short ? null : (
           <Center top={1110} gap={6}>
             <Words text="najlepsze auta" d={at(0.55)} style={white(60, 600)} />
             <span style={{ display: "inline-flex", gap: "0.26em" }}>
@@ -221,7 +222,8 @@ function S({ n }: { n: number }) {
               </In>
             </span>
           </Center>
-          <TallyA d={at(0.85)} top={1320} />
+          )}
+          <TallyA d={short ? c[0] + 6 : at(0.85)} top={short ? 1120 : 1320} />
         </>
       );
     }
@@ -443,7 +445,7 @@ function S({ n }: { n: number }) {
             <In d={at(0.55)}>
               <Center top={1200} gap={4}>
                 <span style={white(70, 600)}>
-                  styczeń 1916 · <span style={shine(70, 700)}>gaz w pracowni</span>
+                  styczeń 1916 · <span style={shine(70, 700)}>{short ? "odchodzi" : "gaz w pracowni"}</span>
                 </span>
               </Center>
             </In>
@@ -1137,7 +1139,7 @@ function S({ n }: { n: number }) {
             <Img src={img("sothebys.jpg")} style={{ position: "absolute", width: 900, left: 90, top: 300, opacity: 0.35, filter: "grayscale(1) invert(1) contrast(2.2) brightness(0.55)", mixBlendMode: "screen", WebkitMaskImage: "radial-gradient(ellipse at 50% 55%, #000 30%, transparent 62%)", maskImage: "radial-gradient(ellipse at 50% 55%, #000 30%, transparent 62%)" }} />
           </AbsoluteFill>
           <Center top={760} gap={30}>
-            <Words text="marka przetrwała wszystko." d={2} every={4} style={white(74, 600)} />
+            <Words text={short ? "marka przetrwała." : "marka przetrwała wszystko."} d={2} every={short ? 2 : 4} style={white(74, 600)} />
           </Center>
           <In d={at(0.62)} scale={1.35} dy={0} blur={24}>
             <Center top={880} gap={30}>
@@ -1147,30 +1149,70 @@ function S({ n }: { n: number }) {
           <TallyA d={6} brat="x" syn="x" firma={3} top={1300} />
         </>
       );
+    case 101: {
+      // hook krotkiej wersji: klatka 0 = Tourbillon + "4 mln" (bez wejscia), potem czern i "tragicznie".
+      // id "tourbillon"/"loop" = tylko pierwsza faza (powrot do kadru z klatki 0 = petla)
+      const B = id === "hook" ? 57 : D + 99;
+      const T = 91;
+      const shake = f >= T && f < T + 12 ? Math.sin(f * 3.3) * (T + 12 - f) * 2 : 0;
+      const pulse = 1 + 0.06 * Math.exp(-f / 5);
+      return (
+        <>
+          {id === "hook" ? <Sfx at={0} file="impact.mp3" v={0.7} /> : null}
+          {id === "hook" ? <Sfx at={B} file="whoosh.mp3" v={0.5} /> : null}
+          {id === "hook" ? <Sfx at={T} file="thud.mp3" v={0.8} /> : null}
+          <Phase a={0} b={B}>
+            <AbsoluteFill>
+              <Full src="tourbillon-webp.jpg" scale={interpolate(f, [0, Math.min(B, D)], [1.15, 1.03], clamp)} pos="48% 80%" dim={0.05} />
+            </AbsoluteFill>
+            <Center top={330} gap={0}>
+              <span style={{ ...shine(210, 900), transform: `scale(${pulse})`, display: "inline-block", filter: "drop-shadow(0 6px 30px rgba(0,0,0,0.6))" }}>≈4 mln €</span>
+              <span style={white(54, 600)}>bugatti tourbillon</span>
+            </Center>
+          </Phase>
+          {id === "hook" ? (
+            <Phase a={B} b={D + 20}>
+              <div style={{ position: "absolute", inset: 0, transform: `translate(${shake}px, ${shake * 0.5}px)` }}>
+                <Center top={700} gap={10}>
+                  <Words text="a rodzina," d={B} every={3} style={white(80, 600)} />
+                  <Words text="która je wymyśliła," d={B + 8} every={3} style={white(80, 600)} />
+                  <Words text="skończyła" d={B + 26} style={white(80, 600)} />
+                </Center>
+                <In d={T} scale={1.6} dy={0} blur={30}>
+                  <Center top={1040}>
+                    <span style={shine(190, 900)}>tragicznie</span>
+                  </Center>
+                </In>
+              </div>
+            </Phase>
+          ) : null}
+        </>
+      );
+    }
     default:
       return null;
   }
 }
 
 /** Jedna scena: lokalny czas, wyjscie (rozmycie w gore) w ostatnich OVERLAP klatkach. */
-function SceneWrap({ n, audio }: { n: number; audio: boolean }) {
+export function SceneWrap({ n, audio, D = DUR[n - 1], short = false, id = "" }: { n: number; audio: boolean; D?: number; short?: boolean; id?: string }) {
   const f = useCurrentFrame();
-  const D = DUR[n - 1];
   const t = f - D; // 0..OVERLAP w trakcie wyjscia
   const leaving = t >= 0;
   const style: CSSProperties = leaving
     ? { opacity: interpolate(t, [0, OVERLAP], [1, 0], clamp), transform: `translateY(${-t * 6}px)`, filter: `blur(${t * 2}px)` }
     : {};
-  const punch = (PUNCH[n] ?? []).reduce((acc, p) => {
+  const P = short ? [0, ...(PUNCH[n] ?? []).filter((x) => x > 0), ...(n === 2 ? [0.38, 0.67] : [])] : PUNCH[n] ?? [];
+  const punch = P.reduce((acc, p) => {
     const t = f - Math.round(D * p);
     return t < 0 ? acc : acc + 0.07 * Math.exp(-t / 5);
   }, 0);
-  const flash = (PUNCH[n] ?? []).reduce((acc, p) => {
+  const flash = P.reduce((acc, p) => {
     const t = f - Math.round(D * p);
     return t < 0 || t > 3 || p === 0 ? acc : Math.max(acc, 0.22 * (1 - t / 3));
   }, 0);
   return (
-    <Ctx.Provider value={{ f, D, audio }}>
+    <Ctx.Provider value={{ f, D, audio, short, id }}>
       <AbsoluteFill style={style}>
         <AbsoluteFill style={{ transform: punch > 0.002 ? `scale(${1 + punch})` : undefined }}>
           <S n={n} />
@@ -1210,4 +1252,4 @@ export function HistoriaReel({ audio }: HistoriaReelProps) {
   );
 }
 
-export { WHITE, base };
+export { WHITE, base, OVERLAP };
