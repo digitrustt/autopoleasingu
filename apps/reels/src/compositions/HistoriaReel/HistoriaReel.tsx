@@ -22,7 +22,9 @@ const OVERLAP = 8; // scena wychodzi (blur w gore) juz pod wejscie nastepnej
 
 /** dodatkowy oddech w scenach, ktore musza "wybrzmiec" (numer sceny -> klatki) */
 const EXTRA: Record<number, number> = { 16: 30, 23: 18 };
-export const DUR = (durations as number[]).map((s, i) => Math.round(s * FPS) + (i === 0 ? 14 : PAD + VO_AT) + (EXTRA[i + 1] ?? 0));
+/** sceny przyspieszone (lektor 1,3x zamiast 1,2x, krotszy oddech, czestsze ciecia) */
+export const FAST = new Set([6, 9, 10, 20, 22, 24, 26]);
+export const DUR = (durations as number[]).map((s, i) => Math.round(s * FPS) + (i === 0 ? 14 : (FAST.has(i + 1) ? 4 : PAD) + VO_AT) + (EXTRA[i + 1] ?? 0));
 export const START = DUR.map((_, i) => DUR.slice(0, i).reduce((a, b) => a + b, 0));
 export const BODY = DUR.reduce((a, b) => a + b, 0);
 export const TOTAL = BODY + OUTRO_FRAMES;
@@ -130,7 +132,26 @@ function KB({ src, from = 1, to = 1.1, pos, gray, dim, d = 0 }: { src: string; f
   );
 }
 
-/* ---------- 26 scen ---------- */
+/** Faza sceny: widoczna od a do b, krotkie wejscie i wyjscie (szybkie ciecie z rozmyciem). */
+function Phase({ a, b, children }: { a: number; b: number; children: ReactNode }) {
+  const { f } = useT();
+  if (f < a || f > b + 4) return null;
+  const o = Math.min(interpolate(f, [a, a + 3], [0, 1], clamp), interpolate(f, [b, b + 4], [1, 0], clamp));
+  return <AbsoluteFill style={{ opacity: o, filter: f > b ? `blur(${(f - b) * 3}px)` : undefined }}>{children}</AbsoluteFill>;
+}
+
+/** Uderzenia kamery (szybki zoom-in i powrot) w scenach przyspieszonych: ulamki dlugosci sceny. */
+const PUNCH: Record<number, number[]> = {
+  6: [0.35, 0.7],
+  9: [0, 0.13, 0.27, 0.42, 0.83],
+  10: [0.35, 0.62, 0.82],
+  20: [0.15, 0.25, 0.35, 0.5, 0.72],
+  22: [0.22, 0.4, 0.5],
+  24: [0.45, 0.7],
+  26: [0.2, 0.36, 0.56, 0.66, 0.86],
+};
+
+/* ---------- sceny ---------- */
 
 function S({ n }: { n: number }) {
   const { f, D } = useT();
@@ -279,14 +300,26 @@ function S({ n }: { n: number }) {
       );
     }
     case 6: {
-      const c = [6, 18, 30, 42];
+      const c = [4, 12, 20, 28];
+      const b1 = at(0.35);
+      const b2 = at(0.7);
       return (
         <>
           {c.map((x, i) => (
             <Sfx key={i} at={x} file="ui-tick.mp3" v={0.45} />
           ))}
           <Sfx at={at(0.4)} file="tick.mp3" v={0.35} />
-          <KB src="type35c-1927.jpg" from={1.05} to={1.2} pos="35% 50%" dim={0.35} gray />
+          <Sfx at={b1} file="whoosh.mp3" v={0.35} />
+          <Sfx at={b2} file="whoosh.mp3" v={0.35} />
+          <Phase a={0} b={b1}>
+            <KB src="type35c-1927.jpg" from={1.05} to={1.2} pos="35% 50%" dim={0.35} gray />
+          </Phase>
+          <Phase a={b1} b={b2}>
+            <KB src="race-bugatti.jpg" from={1.25} to={1.1} pos="50% 50%" dim={0.4} gray d={b1} />
+          </Phase>
+          <Phase a={b2} b={D + 20}>
+            <KB src="race-rcd.jpg" from={1.1} to={1.25} pos="50% 40%" dim={0.4} gray d={b2} />
+          </Phase>
           <In d={c[0]} dy={90} origin="250px 700px">
             <Card src="race-g2.jpg" w={300} h={380} x={250} y={700} rot={-8} />
           </In>
@@ -376,56 +409,86 @@ function S({ n }: { n: number }) {
       );
     }
     case 9: {
-      const g = k(f, 0, D, 0.4, 1);
+      // faza A: trzy wielkie slowa jedno po drugim (wojna / brak kasy / depresja), faza B: portret i gaz
+      const w = [0, at(0.13), at(0.27)];
+      const B = at(0.42);
+      const g = k(f, B, D, 0.4, 1);
       return (
         <>
           <Sfx at={0} file="drone.mp3" v={0.45} />
+          {w.map((x, i) => (
+            <Sfx key={i} at={x} file="thud.mp3" v={0.45} />
+          ))}
           <Sfx at={at(0.83)} file="impact.mp3" v={0.7} />
-          <Years from={1909} to={1916} d={4} />
-          <In d={0} dy={30} origin="540px 760px">
-            <div style={{ position: "absolute", inset: 0, filter: `grayscale(${g}) brightness(${k(f, at(0.5), D, 1, 0.55)})` }}>
-              <Card src="rembrandt.jpg" w={460} h={726} x={540} y={760} />
-            </div>
-          </In>
-          <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 40%, rgba(11,13,16,0) 30%, rgba(11,13,16,0.9) 70%)", opacity: k(f, 0, at(0.6), 0.3, 1) }} />
-          <Center top={1180} gap={4}>
-            <Words text="wojna · brak kasy · depresja" d={6} every={8} style={soft(44)} />
-          </Center>
-          <In d={at(0.6)}>
-            <Center top={1260} gap={4}>
-              <span style={white(70, 600)}>
-                styczeń 1916 · <span style={shine(70, 700)}>gaz w pracowni</span>
-              </span>
-            </Center>
-          </In>
-          <TallyA d={at(0.6)} now="brat" at={at(0.83)} />
+          <Phase a={0} b={B}>
+            <KB src="rembrandt-zoo.jpg" from={1.1} to={1.3} pos="40% 50%" gray dim={0.55} />
+            {["wojna", "brak kasy", "depresja"].map((t, i) => (
+              <Phase key={t} a={w[i]} b={i < 2 ? w[i + 1] : B}>
+                <In d={w[i]} scale={1.5} dy={0} blur={26}>
+                  <Center top={820}>
+                    <span style={shine(i === 1 ? 170 : 200, 900)}>{t}</span>
+                  </Center>
+                </In>
+              </Phase>
+            ))}
+          </Phase>
+          <Phase a={B} b={D + 20}>
+            <Years from={1909} to={1916} d={B} len={10} />
+            <In d={B} dy={30} origin="540px 760px">
+              <div style={{ position: "absolute", inset: 0, filter: `grayscale(${g}) brightness(${k(f, at(0.6), D, 1, 0.55)})` }}>
+                <Card src="rembrandt.jpg" w={460} h={726} x={540} y={760} />
+              </div>
+            </In>
+            <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 40%, rgba(11,13,16,0) 30%, rgba(11,13,16,0.9) 70%)", opacity: k(f, B, at(0.7), 0.3, 1) }} />
+            <In d={at(0.55)}>
+              <Center top={1200} gap={4}>
+                <span style={white(70, 600)}>
+                  styczeń 1916 · <span style={shine(70, 700)}>gaz w pracowni</span>
+                </span>
+              </Center>
+            </In>
+            <TallyA d={at(0.6)} now="brat" at={at(0.83)} />
+          </Phase>
         </>
       );
     }
     case 10: {
-      const z = k(f, at(0.45), at(0.75), 1, 1.1);
+      const A = at(0.35);
+      const z = k(f, at(0.6), at(0.8), 1, 1.1);
       return (
         <>
-          <Sfx at={0} file="whoosh.mp3" v={0.4} />
-          <Sfx at={at(0.5)} file="chime.mp3" v={0.5} />
+          <Sfx at={A} file="whoosh.mp3" v={0.45} />
+          <Sfx at={at(0.62)} file="chime.mp3" v={0.5} />
+          {/* faza A: rzezba brata na caly ekran */}
+          <Phase a={0} b={A}>
+            <KB src="sothebys.jpg" from={1.35} to={1.1} pos="50% 55%" gray dim={0.2} />
+            <In d={4}>
+              <Center top={1250} gap={4}>
+                <span style={soft(44)}>brązowy słoń</span>
+                <span style={shine(110, 800)}>rzeźba brata</span>
+              </Center>
+            </In>
+          </Phase>
+          {f >= A - 2 ? (
           <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: "775px 775px" }}>
-            <In d={0} dx={-700} dy={0} scale={1} blur={20}>
+            <In d={A} dx={-700} dy={0} scale={1} blur={20}>
               <Cut src="old-car-nobg.png" w={1060} x={560} y={720} glow={0.3} />
             </In>
-            <In d={at(0.45)} scale={0.6} dy={0} origin="775px 775px">
+            <In d={at(0.6)} scale={0.6} dy={0} origin="775px 775px">
               <div style={{ position: "absolute", left: 700, top: 700, width: 150, height: 150, borderRadius: 75, boxShadow: "0 0 0 3px rgba(255,255,255,0.8), 0 0 40px rgba(255,255,255,0.4)" }} />
               <div style={{ position: "absolute", left: 774, top: 597, width: 3, height: 105, background: "rgba(255,255,255,0.6)" }} />
             </In>
-            <In d={at(0.5)} dy={60} origin="800px 420px">
+            <In d={at(0.62)} dy={60} origin="800px 420px">
               <Card src="sothebys.jpg" w={280} h={354} x={800} y={420} r={140} />
             </In>
           </AbsoluteFill>
-          <In d={at(0.2)}>
+          ) : null}
+          <In d={at(0.45)}>
             <Center top={1300} gap={4}>
               <span style={soft(44)}>słoń brata na korku chłodnicy</span>
             </Center>
           </In>
-          <In d={at(0.78)} scale={1.2} dy={0}>
+          <In d={at(0.82)} scale={1.3} dy={0}>
             <Center top={1360} gap={4}>
               <span style={shine(150, 800)}>royale</span>
             </Center>
@@ -747,12 +810,20 @@ function S({ n }: { n: number }) {
               4 turbo
             </Label>
           </In>
-          <In d={at(0.65)}>
+          <Phase a={at(0.5)} b={at(0.68)}>
+            <AbsoluteFill style={{ background: "rgba(11,13,16,0.75)" }} />
+            <In d={at(0.5)} scale={1.5} dy={0} blur={26}>
+              <Center top={820}>
+                <span style={shine(200, 900)}>kryzys</span>
+              </Center>
+            </In>
+          </Phase>
+          <In d={at(0.68)}>
             <Center top={1160} gap={0}>
               <span style={soft(44)}>bankructwo</span>
             </Center>
           </In>
-          <In d={at(0.72)} scale={1.3} dy={0}>
+          <In d={at(0.72)} scale={1.5} dy={0} blur={24}>
             <Center top={1210} gap={0}>
               <span style={{ ...shine(170, 800), fontVariantNumeric: "tabular-nums" }}>1995</span>
             </Center>
@@ -958,53 +1029,103 @@ function S({ n }: { n: number }) {
         </>
       );
     case 26: {
-      const strike = k(f, at(0.17), at(0.23), 0, 1);
+      // szybkie fazy co ~2 s: elektryk? -> tourbillon -> v16 -> 1800 km -> zegary -> 4 mln
+      const strike = k(f, at(0.13), at(0.18), 0, 1);
+      const ph = [0, at(0.2), at(0.36), at(0.56), at(0.66), at(0.86), D + 20];
+      const big = (t: string, d: number, sub?: string) => (
+        <>
+          <In d={d} scale={1.5} dy={0} blur={26}>
+            <Center top={760} gap={0}>
+              <span style={shine(230, 900)}>{t}</span>
+            </Center>
+          </In>
+          {sub ? (
+            <In d={d + 6}>
+              <Center top={1020}>
+                <span style={white(56, 600)}>{sub}</span>
+              </Center>
+            </In>
+          ) : null}
+        </>
+      );
+      const hand = (len: number, deg: number, w: number) => (
+        <line x1={0} y1={0} x2={len * Math.sin((deg * Math.PI) / 180)} y2={-len * Math.cos((deg * Math.PI) / 180)} stroke="#fff" strokeWidth={w} strokeLinecap="round" />
+      );
       return (
         <>
-          {[at(0.45), at(0.6), at(0.88)].map((x, i) => (
-            <Sfx key={i} at={x} file="ui-tick.mp3" v={0.45} />
+          {ph.slice(1, 6).map((x, i) => (
+            <Sfx key={i} at={x} file={i === 0 ? "impact.mp3" : "whoosh.mp3"} v={i === 0 ? 0.5 : 0.4} />
           ))}
-          <KB src="tourbillon-webp.jpg" from={1.25} to={1.1} pos="45% 70%" dim={0.25} d={at(0.22)} />
-          <AbsoluteFill style={{ opacity: k(f, at(0.22), at(0.28), 1, 0) }}>
+          <Sfx at={ph[5] + 4} file="ching.mp3" v={0.5} />
+          <Phase a={ph[0]} b={ph[1]}>
             <In d={2} scale={1.1}>
               <Center top={820} gap={0}>
                 <span style={{ position: "relative" }}>
-                  <span style={white(90, 600)}>cichy elektryk?</span>
-                  <div style={{ position: "absolute", left: -10, right: -10, top: "52%", height: 7, borderRadius: 4, background: RED, transform: `scaleX(${strike})`, transformOrigin: "left", boxShadow: `0 0 18px ${RED}` }} />
+                  <span style={white(100, 700)}>cichy elektryk?</span>
+                  <div style={{ position: "absolute", left: -10, right: -10, top: "52%", height: 9, borderRadius: 5, background: RED, transform: `scaleX(${strike})`, transformOrigin: "left", boxShadow: `0 0 18px ${RED}` }} />
                 </span>
               </Center>
             </In>
-          </AbsoluteFill>
-          <Years from={2021} to={2024} d={at(0.22)} />
-          <In d={at(0.3)} dx={700} dy={0} scale={1} blur={24}>
-            <Cut src="tourbillon-png.png" w={940} y={820} glow={0.3} />
-          </In>
-          <In d={at(0.36)} dy={60}>
-            <Card src="tourbillon-g1.jpg" w={220} h={392} x={890} y={560} rot={6} o={0.9} />
-          </In>
-          <div style={{ position: "absolute", top: 1200, left: 0, right: 0, display: "flex", justifyContent: "center", gap: 56 }}>
-            {(
-              [
-                ["v16", "wolnossące", at(0.45)],
-                ["1800", "km", at(0.6)],
-                ["≈4 mln", "€", at(0.88)],
-              ] as const
-            ).map(([a, b, d]) => (
-              <div key={a} style={{ position: "relative", width: a.length > 4 ? 340 : 230, height: 160 }}>
-                <In d={d} dy={30}>
-                  <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-                    <span style={shine(100, 800)}>{a}</span>
-                    <span style={soft(38)}>{b}</span>
-                  </div>
-                </In>
-              </div>
-            ))}
-          </div>
-          <In d={at(0.3)}>
-            <Center top={1420}>
-              <span style={white(60, 600)}>tourbillon</span>
-            </Center>
-          </In>
+          </Phase>
+          <Phase a={ph[1]} b={ph[2]}>
+            <KB src="tourbillon-webp.jpg" from={1.3} to={1.1} pos="45% 70%" dim={0.2} d={ph[1]} />
+            <Years from={2021} to={2024} d={ph[1]} len={10} />
+            <In d={ph[1] + 4} scale={1.3} dy={0}>
+              <Center top={1250}>
+                <span style={shine(150, 800)}>tourbillon</span>
+              </Center>
+            </In>
+          </Phase>
+          <Phase a={ph[2]} b={ph[3]}>
+            <In d={ph[2]} dx={800} dy={0} scale={1} blur={30}>
+              <Cut src="tourbillon-png.png" w={1000} y={430} glow={0.35} />
+            </In>
+            {big("v16", ph[2] + 6, "wolnossące + 3 silniki elektryczne")}
+          </Phase>
+          <Phase a={ph[3]} b={ph[4]}>
+            <In d={ph[3]} scale={1.5} dy={0} blur={26}>
+              <Center top={760} gap={0}>
+                <span style={{ ...shine(260, 900), fontVariantNumeric: "tabular-nums" }}>
+                  <Count from={1000} to={1800} a={ph[3]} b={ph[3] + 14} />
+                </span>
+                <span style={white(70, 600)}>koni</span>
+              </Center>
+            </In>
+          </Phase>
+          <Phase a={ph[4]} b={ph[5]}>
+            <In d={ph[4]} scale={0.7} dy={0}>
+              <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+                <g transform="translate(540 760)">
+                  <circle r={300} fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.35)" strokeWidth={3} />
+                  {Array.from({ length: 60 }, (_, i) => {
+                    const a = (i * 6 * Math.PI) / 180;
+                    const r0 = i % 5 === 0 ? 250 : 272;
+                    return <line key={i} x1={r0 * Math.sin(a)} y1={-r0 * Math.cos(a)} x2={288 * Math.sin(a)} y2={-288 * Math.cos(a)} stroke="#fff" strokeOpacity={i % 5 === 0 ? 0.9 : 0.4} strokeWidth={i % 5 === 0 ? 6 : 2} />;
+                  })}
+                  {hand(170, 300 + (f - ph[4]) * 0.5, 10)}
+                  {hand(240, (f - ph[4]) * 6, 6)}
+                  <g transform={`rotate(${(f - ph[4]) * 12})`}>{hand(260, 0, 2)}</g>
+                  <circle r={12} fill="#fff" />
+                </g>
+              </svg>
+            </In>
+            <In d={ph[4] + 6}>
+              <Center top={1150} gap={6}>
+                <span style={shine(90, 800)}>analogowe zegary</span>
+                <span style={soft(44)}>jak w szwajcarskim zegarku</span>
+              </Center>
+            </In>
+          </Phase>
+          <Phase a={ph[5]} b={ph[6]}>
+            <In d={ph[5]} scale={1.5} dy={0} blur={26}>
+              <Center top={760} gap={0}>
+                <span style={{ ...shine(190, 900), fontVariantNumeric: "tabular-nums" }}>
+                  ≈<Count from={0} to={4} a={ph[5]} b={ph[5] + 10} /> mln €
+                </span>
+                <span style={white(60, 600)}>na start</span>
+              </Center>
+            </In>
+          </Phase>
         </>
       );
     }
@@ -1040,10 +1161,21 @@ function SceneWrap({ n, audio }: { n: number; audio: boolean }) {
   const style: CSSProperties = leaving
     ? { opacity: interpolate(t, [0, OVERLAP], [1, 0], clamp), transform: `translateY(${-t * 6}px)`, filter: `blur(${t * 2}px)` }
     : {};
+  const punch = (PUNCH[n] ?? []).reduce((acc, p) => {
+    const t = f - Math.round(D * p);
+    return t < 0 ? acc : acc + 0.07 * Math.exp(-t / 5);
+  }, 0);
+  const flash = (PUNCH[n] ?? []).reduce((acc, p) => {
+    const t = f - Math.round(D * p);
+    return t < 0 || t > 3 || p === 0 ? acc : Math.max(acc, 0.22 * (1 - t / 3));
+  }, 0);
   return (
     <Ctx.Provider value={{ f, D, audio }}>
       <AbsoluteFill style={style}>
-        <S n={n} />
+        <AbsoluteFill style={{ transform: punch > 0.002 ? `scale(${1 + punch})` : undefined }}>
+          <S n={n} />
+        </AbsoluteFill>
+        {flash > 0 ? <AbsoluteFill style={{ background: "#fff", opacity: flash }} /> : null}
       </AbsoluteFill>
     </Ctx.Provider>
   );
