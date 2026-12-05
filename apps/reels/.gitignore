@@ -4,6 +4,7 @@ public/historia/
 stills/historia/
 public/historia-audio/raw/
 public/historia-short/raw/
-public/bmw/
+public/bmw/*
+!public/bmw/m3/
 stills/bmw/
 stills/m3/
