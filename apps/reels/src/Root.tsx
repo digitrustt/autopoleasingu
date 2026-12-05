@@ -14,6 +14,7 @@ import { OutroReel, FPS as OFPS, TOTAL as OTOTAL } from "./compositions/OutroRee
 import { HistoriaStill } from "./compositions/HistoriaStills/HistoriaStills";
 import { BmwStill } from "./compositions/BmwStills/BmwStills";
 import { BmwReel, TOTAL as BMW_TOTAL } from "./compositions/BmwReel/BmwReel";
+import { M3Reel, TOTAL as M3_TOTAL } from "./compositions/M3Reel/M3Reel";
 import { HistoriaReel, TOTAL as HTOTAL, FPS as HFPS } from "./compositions/HistoriaReel/HistoriaReel";
 import { HistoriaShort, STOTAL as SHTOTAL } from "./compositions/HistoriaShort/HistoriaShort";
 import { SAMPLE_DEAL } from "./data/deal";
@@ -60,6 +61,7 @@ export function Root() {
     <Composition id="HistoriaReel" component={HistoriaReel} width={1080} height={1920} fps={HFPS} durationInFrames={HTOTAL} defaultProps={{ audio: false }} />
     <Composition id="HistoriaShort" component={HistoriaShort} width={1080} height={1920} fps={30} durationInFrames={SHTOTAL} defaultProps={{ audio: false }} />
     <Composition id="BmwReel" component={BmwReel} width={1080} height={1920} fps={30} durationInFrames={BMW_TOTAL} defaultProps={{ audio: true }} />
+    <Composition id="M3Reel" component={M3Reel} width={1080} height={1920} fps={30} durationInFrames={M3_TOTAL} defaultProps={{ audio: true }} />
     <Composition id="BmwStill" component={BmwStill} width={1080} height={1920} fps={30} durationInFrames={1} defaultProps={{ scene: 1, k: 1 }} />
     <Composition id="HistoriaStill" component={HistoriaStill} width={1080} height={1920} fps={30} durationInFrames={1} defaultProps={{ scene: 1 }} />
     </>
