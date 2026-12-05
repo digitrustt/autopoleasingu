@@ -770,13 +770,13 @@ function Wipes({ audio }: { audio: boolean }) {
   );
 }
 
-/** Lektor jeszcze nie nagrany (brak kredytow ElevenLabs): przelacz na true po scripts/m3-audio.ts. */
-export const HAS_VO = false;
+/** Lektor: Chatterbox Multilingual (lokalnie, scripts/m3-tts.py) albo ElevenLabs (scripts/m3-audio.ts). */
+export const HAS_VO = true;
 
 export function M3Reel({ audio = true }: { audio?: boolean }) {
   return (
     <AbsoluteFill style={{ background: INK, fontFamily: GEIST, overflow: "hidden" }}>
-      {audio && !HAS_VO ? <Audio src={staticFile("bed.mp3")} volume={(f) => interpolate(f, [0, 6, TOTAL - 20, TOTAL], [0.0, 0.32, 0.32, 0], clamp)} loop /> : null}
+      {audio ? <Audio src={staticFile("bed.mp3")} volume={(f) => interpolate(f, [0, 6, TOTAL - 20, TOTAL], [0.0, HAS_VO ? 0.1 : 0.32, HAS_VO ? 0.1 : 0.32, 0], clamp)} loop /> : null}
       {SCN.map((sc, i) => (
         <Sequence key={i} from={START[i]} durationInFrames={sc.dur + OUT} name={`scena ${i + 1}: ${BEATS[i][0].slice(0, 24)}`}>
           <SceneSeq i={i} audio={audio} />
